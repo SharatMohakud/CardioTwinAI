@@ -32,7 +32,32 @@ PTB-XL files are checked against the publisher's SHA-256 list. UCI publishes no 
 
 Limitations: data from the 1980s; few women; sites differ a lot in missing values, so site can act as
 a shortcut for the model. Expected rows are 303 Cleveland, 294 Hungary, 123 Switzerland and 200 VA.
-The UCI page only confirms the 303; the others are from general knowledge and `build_data.py` checks them.
+The UCI page only confirms the 303, but the downloaded files contain exactly these counts (checked 2026-12-21).
+
+### Observed in the loaded data (2026-12-21)
+
+Counted with SQL in PostgreSQL, after cleaning. The missing values include the zeros that were set to
+missing: 1 blood pressure and 172 cholesterol values.
+
+| | Cleveland | Hungary | Switzerland | VA Long Beach | Total |
+| --- | --- | --- | --- | --- | --- |
+| Records | 303 | 294 | 123 | 200 | 920 |
+| With heart disease | 139 | 106 | 115 | 149 | 509 |
+| Flagged as duplicate | 0 | 1 | 0 | 1 | 2 |
+| Missing resting blood pressure | 0 | 1 | 2 | 57 | 60 |
+| Missing cholesterol | 0 | 23 | 123 | 56 | 202 |
+| Missing fasting blood sugar | 0 | 8 | 75 | 7 | 90 |
+| Missing resting ECG | 0 | 1 | 1 | 0 | 2 |
+| Missing max heart rate | 0 | 1 | 1 | 53 | 55 |
+| Missing exercise angina | 0 | 1 | 1 | 53 | 55 |
+| Missing ST depression | 0 | 0 | 6 | 56 | 62 |
+| Missing ST slope | 0 | 190 | 17 | 102 | 309 |
+| Missing major vessels | 4 | 291 | 118 | 198 | 611 |
+| Missing thal | 2 | 266 | 52 | 166 | 486 |
+
+Age, sex, chest pain type and diagnosis are complete. There are 726 male and 194 female records.
+Switzerland has no usable cholesterol values, and major vessels and thal are mostly missing outside
+Cleveland. Phase 3 must decide how to handle this.
 
 ## PTB-XL: cleaning rules
 
@@ -44,6 +69,15 @@ The UCI page only confirms the 303; the others are from general knowledge and `b
 - Recording dates were shifted by the publishers. They only show order within one patient.
 
 Limitations: recorded 1989-1996 on one manufacturer's devices; height and weight are often missing.
+
+### Observed in the loaded data (2026-12-21)
+
+- 21,799 ECG records from 18,869 patients (9,640 male, 9,229 female), as published.
+- Records per class: NORM 9,514, MI 5,469, STTC 5,235, CD 4,898, HYP 2,649, as published.
+  A record can be in several classes; 411 records are in none.
+- Missing: height in 14,825 records (68.0%), weight in 12,378 (56.8%). Age, sex and report are never missing.
+- 293 records have an age above 89. 5,743 records are not marked as validated by a human.
+- No patient is in more than one fold. Each fold has 2,173 to 2,198 records.
 
 ## Citations
 
