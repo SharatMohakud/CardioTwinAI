@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environment
+.venv/
+venv/
+
+# Secrets
+.env
+*.pem
+*.key
+
+# Data (never commit raw or processed datasets)
+data/raw/*
+data/processed/*
+data/external/*
+!data/**/.gitkeep
+
+# Model artifacts
+models/**/*.pt
+models/**/*.pth
+models/**/*.joblib
+models/**/*.pkl
+
+# Logs
+logs/*
+!logs/.gitkeep
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

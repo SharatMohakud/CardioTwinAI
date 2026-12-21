@@ -1,0 +1,33 @@
+# CardioTwin AI - Python dependencies
+# Target: Python 3.11 or 3.12 on Windows (native venv).
+# Packages are added phase by phase so installs stay small and testable.
+
+# --- Phase 1: core ---
+numpy>=1.26,<3
+pandas>=2.1,<3
+scipy>=1.11,<2
+pydantic>=2.6,<3
+pydantic-settings>=2.2,<3
+python-dotenv>=1.0,<2
+pytest>=8.0,<10
+
+# --- Phase 2: data engineering + database (added in Phase 2) ---
+# sqlalchemy, alembic, psycopg[binary], wfdb, requests
+
+# --- Phase 3: EDA (added in Phase 3) ---
+# matplotlib, seaborn, plotly, jupyter
+
+# --- Phase 4: risk models (added in Phase 4) ---
+# scikit-learn, xgboost, shap, joblib
+
+# --- Phase 5: ECG deep learning (added in Phase 5) ---
+# torch (CPU build)
+
+# --- Phase 7: agents (added in Phase 7) ---
+# langgraph, pyyaml
+
+# --- Phase 8: API (added in Phase 8) ---
+# fastapi, uvicorn, httpx
+
+# --- Phase 9: dashboard (added in Phase 9) ---
+# streamlit
