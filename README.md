@@ -10,8 +10,8 @@ CardioTwin AI builds a computational representation of a patient's cardiovascula
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 1 | Architecture and environment setup | In progress |
-| 2 | Dataset discovery, data engineering, DB schema | Not started |
+| 1 | Architecture and environment setup | Done |
+| 2 | Dataset discovery, data engineering, DB schema | In progress |
 | 3 | EDA and feature engineering | Not started |
 | 4 | Cardiac risk prediction models | Not started |
 | 5 | ECG deep learning | Not started |
@@ -62,7 +62,7 @@ Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Data policy
 
-- Only verified, licensed public datasets (planned: UCI Heart Disease, PTB-XL, MIT-BIH). Details will be in `docs/DATASETS.md`.
+- Only verified, licensed public datasets (planned: UCI Heart Disease, PTB-XL, MIT-BIH). Details are in [docs/DATASETS.md](docs/DATASETS.md); database setup is in [docs/DATABASE.md](docs/DATABASE.md).
 - Datasets are not merged into fake patients. Synthetic test records are always labelled.
 - Raw data, `.env` and model weights are never committed.
 

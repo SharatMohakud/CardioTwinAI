@@ -1,1 +1,1 @@
-"""database package (CardioTwin AI). Implemented in a later phase."""
+"""Database models, sessions, loaders and migrations."""

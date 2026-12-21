@@ -1,7 +1,7 @@
-"""Print the Python version and whether each Phase 1 dependency is installed.
+"""Print the Python version and whether each dependency is installed.
 
 Run:  python scripts/check_environment.py
-Exit code 0 = everything needed for Phase 1 is present.
+Exit code 0 = every required package is present.
 """
 from __future__ import annotations
 
@@ -9,7 +9,8 @@ import importlib
 import platform
 import sys
 
-REQUIRED = ["numpy", "pandas", "scipy", "pydantic", "pydantic_settings", "dotenv", "pytest"]
+REQUIRED = ["numpy", "pandas", "scipy", "pydantic", "pydantic_settings", "dotenv", "pytest",
+            "sqlalchemy", "alembic", "psycopg", "wfdb", "requests"]
 RECOMMENDED_PYTHON = ((3, 11), (3, 12))
 
 
@@ -35,7 +36,7 @@ def main() -> int:
     if missing:
         print(f"\nMissing packages: {missing}. Run: pip install -r requirements.txt")
         return 1
-    print("\nEnvironment ready for Phase 1.")
+    print("\nEnvironment ready.")
     return 0
 
 
