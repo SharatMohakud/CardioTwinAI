@@ -18,6 +18,11 @@ The datasets have different patients. They are never merged into one patient.
 ```powershell
 python scripts/download_data.py   # to data/raw
 python scripts/build_data.py      # to data/processed, with a *_quality.json report each
+python scripts/make_splits.py     # needs the loaded database; writes the splits and docs/SPLITS.md
+python scripts/download_ecg_samples.py   # optional: 10 sample ECGs for the plots in notebook 02
+
+# Run the notebooks and save them as HTML in docs/eda
+python -m nbconvert --execute --to html --output-dir docs/eda notebooks/01_clinical_eda.ipynb notebooks/02_ecg_eda.ipynb
 ```
 
 PTB-XL files are checked against the publisher's SHA-256 list. UCI publishes no checksums.
@@ -78,6 +83,41 @@ Limitations: recorded 1989-1996 on one manufacturer's devices; height and weight
 - Missing: height in 14,825 records (68.0%), weight in 12,378 (56.8%). Age, sex and report are never missing.
 - 293 records have an age above 89. 5,743 records are not marked as validated by a human.
 - No patient is in more than one fold. Each fold has 2,173 to 2,198 records.
+
+## Phase 3 decisions
+
+Evidence: [clinical notebook](eda/01_clinical_eda.html), [ECG notebook](eda/02_ecg_eda.html), [split sizes](SPLITS.md).
+Code: `data_engineering/features.py` and `data_engineering/splits.py`.
+
+**Target.** `has_disease`, true when `num` is 1-4. 509 of 920 records (55.3%). `num` itself is never a feature.
+
+**Feature variants**
+
+| Variant | Rows | Features | Purpose |
+| --- | --- | --- | --- |
+| `main` | All 920 | 10, plus a missing-cholesterol flag | Main model |
+| `main_no_flag` | All 920 | The same 10, no flag | Shows how much the flag matters |
+| `cleveland` | 303 | All 13 | Comparison on the one nearly complete site |
+
+- **Major vessels, thal and ST slope are left out of the main variants.** Outside Cleveland they are missing in 98%, 78%
+  and 50% of records, so imputing them would mostly invent values.
+- **Site is never a feature.** Disease rates run from 36.1% (Hungary) to 93.5% (Switzerland), so a model could score well
+  by recognising the hospital. Site is used to stratify the split and must be used for a per-site evaluation in Phase 4.
+- **The missing-cholesterol flag is a known risk.** Missing cholesterol goes with more disease overall (80.7% against 48.2%), but
+  not within sites: 76.8% against 73.6% in VA Long Beach, 21.7% against 37.3% in Hungary. All 123 Swiss
+  records lack it, so the flag mostly reveals the hospital. Phase 4 must compare `main` with `main_no_flag`, also on sites
+  left out of training, and drop the flag if its gain does not carry over to them.
+- Leaving out site does not remove all site information: imputed values also follow the site's missing pattern.
+- **Preprocessing:** median and scaling for numbers, most frequent value and one-hot for categories. It is fitted on training
+  rows only. Categories are fixed in code, so the output columns never depend on the training rows.
+
+**Splits**
+
+- UCI: 80% train, 20% test, seed 42, stratified by site and target. The two exact-duplicate pairs are kept together.
+  In Phase 4, cross-validation must also group by `duplicate_group` from the split file.
+- PTB-XL: folds 1-8 train, 9 validation, 10 test.
+- Data quality and the feature choices above used all rows, including disease rates by missing value and site. Other
+  relationships with the target were studied on training rows only.
 
 ## Citations
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 import zipfile
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from data_engineering.heart_disease import ARCHIVE_NAME, SITE_FILES
@@ -55,3 +56,44 @@ def write_ptbxl(folder: Path) -> Path:
         index=["NORM", "IMI", "LVH", "SR"],
     ).to_csv(folder / "scp_statements.csv")
     return folder
+
+
+def clinical_table(rows_per_site: int = 60) -> pd.DataFrame:
+    """Random rows shaped like `clinical_frame`, with the real sites' missing-value pattern."""
+    rng = np.random.default_rng(0)
+    frames = []
+    for site in SITE_FILES:
+        n = rows_per_site
+        frame = pd.DataFrame(
+            {
+                "record_id": [f"{site}-{i:04d}" for i in range(1, n + 1)],
+                "sex": rng.choice(["male", "female"], n),
+                "site": site,
+                "age": rng.integers(30, 78, n).astype(float),
+                "chest_pain_type": rng.integers(1, 5, n).astype(float),
+                "resting_bp": rng.integers(90, 200, n).astype(float),
+                "cholesterol": rng.integers(120, 400, n).astype(float),
+                "fasting_blood_sugar_high": rng.integers(0, 2, n).astype(float),
+                "resting_ecg": rng.integers(0, 3, n).astype(float),
+                "max_heart_rate": rng.integers(70, 200, n).astype(float),
+                "exercise_angina": rng.integers(0, 2, n).astype(float),
+                "st_depression": rng.integers(0, 50, n) / 10,
+                "st_slope": rng.integers(1, 4, n).astype(float),
+                "major_vessels": rng.integers(0, 4, n).astype(float),
+                "thal": rng.choice([3.0, 6.0, 7.0], n),
+                "diagnosis_num": (np.arange(n) % 2).astype(float),
+                "is_duplicate": False,
+            }
+        )
+        if site != "cleveland":
+            frame[["st_slope", "major_vessels", "thal"]] = np.nan
+            frame.loc[::7, "resting_bp"] = np.nan
+        if site == "switzerland":
+            frame["cholesterol"] = np.nan
+        if site in ("cleveland", "hungary"):  # one exact repeat, with a different record id
+            repeat = frame.iloc[[7]].assign(record_id=f"{site}-9999", is_duplicate=True)
+            frame = pd.concat([frame, repeat])
+        frames.append(frame)
+    data = pd.concat(frames, ignore_index=True)
+    data["has_disease"] = data["diagnosis_num"] > 0
+    return data

@@ -18,11 +18,16 @@ psycopg[binary]>=3.1,<4
 wfdb>=4.1,<5
 requests>=2.31,<3
 
-# --- Phase 3: EDA (added in Phase 3) ---
-# matplotlib, seaborn, plotly, jupyter
+# --- Phase 3: EDA + features ---
+matplotlib>=3.8,<4
+seaborn>=0.13,<1
+plotly>=5.20,<7
+scikit-learn>=1.5,<2
+ipykernel>=6.29,<8
+nbconvert>=7.16,<8
 
 # --- Phase 4: risk models (added in Phase 4) ---
-# scikit-learn, xgboost, shap, joblib
+# xgboost, shap, joblib
 
 # --- Phase 5: ECG deep learning (added in Phase 5) ---
 # torch (CPU build)

@@ -1,11 +1,11 @@
 """Registry of the public datasets used by CardioTwin AI.
 
-Only what Phase 2 needs is downloaded here. ECG waveforms (large) come in Phase 5.
+Only metadata and a few sample ECGs are downloaded here. All waveforms (large) come in Phase 5.
 Licences, counts and limitations are documented in docs/DATASETS.md.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 
 @dataclass(frozen=True)
@@ -61,3 +61,17 @@ PTBXL = DatasetSource(
 )
 
 DATASETS = {source.key: source for source in (HEART_DISEASE, PTBXL)}
+
+MAX_ECG_SAMPLES = 20
+
+
+def ecg_sample_source(paths: list[str]) -> DatasetSource:
+    """A few PTB-XL waveforms for plotting. `paths` are record paths without extension."""
+    if len(paths) > MAX_ECG_SAMPLES:
+        raise ValueError(f"at most {MAX_ECG_SAMPLES} sample ECGs")
+    files = [
+        RemoteFile(f"{_PTBXL_BASE}/{path}.{extension}", f"{path}.{extension}", _MB)
+        for path in paths
+        for extension in ("hea", "dat")
+    ]
+    return replace(PTBXL, files=(PTBXL.files[0], *files))

@@ -12,7 +12,7 @@ CardioTwin AI builds a computational representation of a patient's cardiovascula
 | --- | --- | --- |
 | 1 | Architecture and environment setup | Done |
 | 2 | Dataset discovery, data engineering, DB schema | Done |
-| 3 | EDA and feature engineering | Not started |
+| 3 | EDA and feature engineering | Done |
 | 4 | Cardiac risk prediction models | Not started |
 | 5 | ECG deep learning | Not started |
 | 6 | Digital twin simulation | Not started |

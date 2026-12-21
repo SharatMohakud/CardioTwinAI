@@ -41,6 +41,7 @@ def download_file(remote: RemoteFile, folder: Path) -> Path:
     """Download one file. A partial download never replaces a complete file."""
     target = folder / remote.filename
     partial = folder / f"{remote.filename}.part"
+    target.parent.mkdir(parents=True, exist_ok=True)  # some file names include subfolders
     received = 0
     try:
         with requests.get(remote.url, stream=True, timeout=TIMEOUT_SECONDS) as response:
