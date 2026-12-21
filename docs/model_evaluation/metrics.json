@@ -1,0 +1,685 @@
+{
+  "selection": {
+    "winner": "logistic_regression",
+    "variant": "main_no_flag",
+    "flag_gain_cv_roc_auc": 0.0062,
+    "flag_gain_left_out_sites_roc_auc": -0.007
+  },
+  "cv": {
+    "main": {
+      "logistic_regression": {
+        "roc_auc": 0.889,
+        "roc_auc_sd": 0.024,
+        "recall": 0.845,
+        "brier": 0.134,
+        "params": {
+          "C": 1
+        }
+      },
+      "random_forest": {
+        "roc_auc": 0.881,
+        "roc_auc_sd": 0.018,
+        "recall": 0.838,
+        "brier": 0.139,
+        "params": {
+          "max_depth": 8,
+          "min_samples_leaf": 5
+        }
+      },
+      "gradient_boosting": {
+        "roc_auc": 0.879,
+        "roc_auc_sd": 0.019,
+        "recall": 0.843,
+        "brier": 0.143,
+        "params": {
+          "learning_rate": 0.03,
+          "max_depth": 2,
+          "n_estimators": 100
+        }
+      },
+      "xgboost": {
+        "roc_auc": 0.88,
+        "roc_auc_sd": 0.019,
+        "recall": 0.838,
+        "brier": 0.141,
+        "params": {
+          "learning_rate": 0.03,
+          "max_depth": 3,
+          "n_estimators": 100
+        }
+      }
+    },
+    "main_no_flag": {
+      "logistic_regression": {
+        "roc_auc": 0.882,
+        "roc_auc_sd": 0.018,
+        "recall": 0.838,
+        "brier": 0.139,
+        "params": {
+          "C": 1
+        }
+      },
+      "random_forest": {
+        "roc_auc": 0.877,
+        "roc_auc_sd": 0.017,
+        "recall": 0.848,
+        "brier": 0.147,
+        "params": {
+          "max_depth": 4,
+          "min_samples_leaf": 5
+        }
+      },
+      "gradient_boosting": {
+        "roc_auc": 0.874,
+        "roc_auc_sd": 0.017,
+        "recall": 0.843,
+        "brier": 0.146,
+        "params": {
+          "learning_rate": 0.03,
+          "max_depth": 2,
+          "n_estimators": 100
+        }
+      },
+      "xgboost": {
+        "roc_auc": 0.875,
+        "roc_auc_sd": 0.013,
+        "recall": 0.828,
+        "brier": 0.143,
+        "params": {
+          "learning_rate": 0.03,
+          "max_depth": 2,
+          "n_estimators": 200
+        }
+      }
+    },
+    "cleveland": {
+      "logistic_regression": {
+        "roc_auc": 0.908,
+        "roc_auc_sd": 0.021,
+        "recall": 0.757,
+        "brier": 0.124,
+        "params": {
+          "C": 0.3
+        }
+      },
+      "random_forest": {
+        "roc_auc": 0.898,
+        "roc_auc_sd": 0.032,
+        "recall": 0.775,
+        "brier": 0.136,
+        "params": {
+          "max_depth": 4,
+          "min_samples_leaf": 5
+        }
+      },
+      "gradient_boosting": {
+        "roc_auc": 0.882,
+        "roc_auc_sd": 0.023,
+        "recall": 0.775,
+        "brier": 0.139,
+        "params": {
+          "learning_rate": 0.03,
+          "max_depth": 2,
+          "n_estimators": 100
+        }
+      },
+      "xgboost": {
+        "roc_auc": 0.889,
+        "roc_auc_sd": 0.022,
+        "recall": 0.785,
+        "brier": 0.134,
+        "params": {
+          "learning_rate": 0.03,
+          "max_depth": 2,
+          "n_estimators": 200
+        }
+      }
+    }
+  },
+  "left_out_sites": {
+    "main": {
+      "logistic_regression": {
+        "cleveland": 0.847,
+        "hungary": 0.895,
+        "switzerland": 0.746,
+        "va_long_beach": 0.732,
+        "mean": 0.805
+      },
+      "random_forest": {
+        "cleveland": 0.841,
+        "hungary": 0.881,
+        "switzerland": 0.759,
+        "va_long_beach": 0.726,
+        "mean": 0.802
+      },
+      "gradient_boosting": {
+        "cleveland": 0.838,
+        "hungary": 0.853,
+        "switzerland": 0.769,
+        "va_long_beach": 0.728,
+        "mean": 0.797
+      },
+      "xgboost": {
+        "cleveland": 0.845,
+        "hungary": 0.873,
+        "switzerland": 0.767,
+        "va_long_beach": 0.721,
+        "mean": 0.801
+      }
+    },
+    "main_no_flag": {
+      "logistic_regression": {
+        "cleveland": 0.853,
+        "hungary": 0.897,
+        "switzerland": 0.746,
+        "va_long_beach": 0.754,
+        "mean": 0.812
+      },
+      "random_forest": {
+        "cleveland": 0.851,
+        "hungary": 0.894,
+        "switzerland": 0.777,
+        "va_long_beach": 0.744,
+        "mean": 0.817
+      },
+      "gradient_boosting": {
+        "cleveland": 0.837,
+        "hungary": 0.857,
+        "switzerland": 0.769,
+        "va_long_beach": 0.738,
+        "mean": 0.8
+      },
+      "xgboost": {
+        "cleveland": 0.851,
+        "hungary": 0.875,
+        "switzerland": 0.755,
+        "va_long_beach": 0.745,
+        "mean": 0.806
+      }
+    }
+  },
+  "test": {
+    "main": {
+      "logistic_regression": {
+        "records": 184,
+        "with_disease": 102,
+        "accuracy": 0.815,
+        "precision": 0.827,
+        "recall": 0.843,
+        "f1": 0.835,
+        "roc_auc": 0.89,
+        "brier": 0.129,
+        "roc_auc_95ci": [
+          0.839,
+          0.935
+        ],
+        "confusion": {
+          "tn": 64,
+          "fp": 18,
+          "fn": 16,
+          "tp": 86
+        }
+      },
+      "random_forest": {
+        "records": 184,
+        "with_disease": 102,
+        "accuracy": 0.81,
+        "precision": 0.802,
+        "recall": 0.873,
+        "f1": 0.836,
+        "roc_auc": 0.88,
+        "brier": 0.136,
+        "roc_auc_95ci": [
+          0.825,
+          0.928
+        ],
+        "confusion": {
+          "tn": 60,
+          "fp": 22,
+          "fn": 13,
+          "tp": 89
+        }
+      },
+      "gradient_boosting": {
+        "records": 184,
+        "with_disease": 102,
+        "accuracy": 0.832,
+        "precision": 0.826,
+        "recall": 0.882,
+        "f1": 0.853,
+        "roc_auc": 0.885,
+        "brier": 0.135,
+        "roc_auc_95ci": [
+          0.832,
+          0.933
+        ],
+        "confusion": {
+          "tn": 63,
+          "fp": 19,
+          "fn": 12,
+          "tp": 90
+        }
+      },
+      "xgboost": {
+        "records": 184,
+        "with_disease": 102,
+        "accuracy": 0.837,
+        "precision": 0.821,
+        "recall": 0.902,
+        "f1": 0.86,
+        "roc_auc": 0.882,
+        "brier": 0.133,
+        "roc_auc_95ci": [
+          0.828,
+          0.931
+        ],
+        "confusion": {
+          "tn": 62,
+          "fp": 20,
+          "fn": 10,
+          "tp": 92
+        }
+      }
+    },
+    "main_no_flag": {
+      "logistic_regression": {
+        "records": 184,
+        "with_disease": 102,
+        "accuracy": 0.81,
+        "precision": 0.813,
+        "recall": 0.853,
+        "f1": 0.833,
+        "roc_auc": 0.875,
+        "brier": 0.14,
+        "roc_auc_95ci": [
+          0.82,
+          0.921
+        ],
+        "confusion": {
+          "tn": 62,
+          "fp": 20,
+          "fn": 15,
+          "tp": 87
+        }
+      },
+      "random_forest": {
+        "records": 184,
+        "with_disease": 102,
+        "accuracy": 0.793,
+        "precision": 0.796,
+        "recall": 0.843,
+        "f1": 0.819,
+        "roc_auc": 0.87,
+        "brier": 0.145,
+        "roc_auc_95ci": [
+          0.816,
+          0.919
+        ],
+        "confusion": {
+          "tn": 60,
+          "fp": 22,
+          "fn": 16,
+          "tp": 86
+        }
+      },
+      "gradient_boosting": {
+        "records": 184,
+        "with_disease": 102,
+        "accuracy": 0.821,
+        "precision": 0.822,
+        "recall": 0.863,
+        "f1": 0.842,
+        "roc_auc": 0.876,
+        "brier": 0.14,
+        "roc_auc_95ci": [
+          0.823,
+          0.925
+        ],
+        "confusion": {
+          "tn": 63,
+          "fp": 19,
+          "fn": 14,
+          "tp": 88
+        }
+      },
+      "xgboost": {
+        "records": 184,
+        "with_disease": 102,
+        "accuracy": 0.815,
+        "precision": 0.804,
+        "recall": 0.882,
+        "f1": 0.841,
+        "roc_auc": 0.878,
+        "brier": 0.136,
+        "roc_auc_95ci": [
+          0.825,
+          0.925
+        ],
+        "confusion": {
+          "tn": 60,
+          "fp": 22,
+          "fn": 12,
+          "tp": 90
+        }
+      }
+    },
+    "cleveland": {
+      "logistic_regression": {
+        "records": 61,
+        "with_disease": 28,
+        "accuracy": 0.885,
+        "precision": 0.839,
+        "recall": 0.929,
+        "f1": 0.881,
+        "roc_auc": 0.959,
+        "brier": 0.084,
+        "roc_auc_95ci": [
+          0.905,
+          0.998
+        ],
+        "confusion": {
+          "tn": 28,
+          "fp": 5,
+          "fn": 2,
+          "tp": 26
+        }
+      },
+      "random_forest": {
+        "records": 61,
+        "with_disease": 28,
+        "accuracy": 0.885,
+        "precision": 0.839,
+        "recall": 0.929,
+        "f1": 0.881,
+        "roc_auc": 0.952,
+        "brier": 0.107,
+        "roc_auc_95ci": [
+          0.9,
+          0.992
+        ],
+        "confusion": {
+          "tn": 28,
+          "fp": 5,
+          "fn": 2,
+          "tp": 26
+        }
+      },
+      "gradient_boosting": {
+        "records": 61,
+        "with_disease": 28,
+        "accuracy": 0.902,
+        "precision": 0.867,
+        "recall": 0.929,
+        "f1": 0.897,
+        "roc_auc": 0.956,
+        "brier": 0.093,
+        "roc_auc_95ci": [
+          0.907,
+          0.992
+        ],
+        "confusion": {
+          "tn": 29,
+          "fp": 4,
+          "fn": 2,
+          "tp": 26
+        }
+      },
+      "xgboost": {
+        "records": 61,
+        "with_disease": 28,
+        "accuracy": 0.902,
+        "precision": 0.867,
+        "recall": 0.929,
+        "f1": 0.897,
+        "roc_auc": 0.96,
+        "brier": 0.084,
+        "roc_auc_95ci": [
+          0.913,
+          0.995
+        ],
+        "confusion": {
+          "tn": 29,
+          "fp": 4,
+          "fn": 2,
+          "tp": 26
+        }
+      }
+    }
+  },
+  "per_site": {
+    "main": {
+      "cleveland": {
+        "records": 61,
+        "with_disease": 28,
+        "accuracy": 0.869,
+        "precision": 0.857,
+        "recall": 0.857,
+        "f1": 0.857,
+        "roc_auc": 0.957,
+        "brier": 0.099,
+        "roc_auc_95ci": [
+          0.903,
+          0.994
+        ],
+        "confusion": {
+          "tn": 29,
+          "fp": 4,
+          "fn": 4,
+          "tp": 24
+        }
+      },
+      "hungary": {
+        "records": 58,
+        "with_disease": 21,
+        "accuracy": 0.776,
+        "precision": 0.7,
+        "recall": 0.667,
+        "f1": 0.683,
+        "roc_auc": 0.839,
+        "brier": 0.155,
+        "roc_auc_95ci": [
+          0.72,
+          0.941
+        ],
+        "confusion": {
+          "tn": 31,
+          "fp": 6,
+          "fn": 7,
+          "tp": 14
+        }
+      },
+      "switzerland": {
+        "records": 25,
+        "with_disease": 23,
+        "accuracy": 0.84,
+        "precision": 0.952,
+        "recall": 0.87,
+        "f1": 0.909,
+        "roc_auc": 0.761,
+        "brier": 0.109,
+        "roc_auc_95ci": [
+          0.391,
+          1.0
+        ],
+        "confusion": {
+          "tn": 1,
+          "fp": 1,
+          "fn": 3,
+          "tp": 20
+        }
+      },
+      "va_long_beach": {
+        "records": 40,
+        "with_disease": 30,
+        "accuracy": 0.775,
+        "precision": 0.8,
+        "recall": 0.933,
+        "f1": 0.862,
+        "roc_auc": 0.773,
+        "brier": 0.152,
+        "roc_auc_95ci": [
+          0.566,
+          0.931
+        ],
+        "confusion": {
+          "tn": 3,
+          "fp": 7,
+          "fn": 2,
+          "tp": 28
+        }
+      }
+    },
+    "main_no_flag": {
+      "cleveland": {
+        "records": 61,
+        "with_disease": 28,
+        "accuracy": 0.902,
+        "precision": 0.844,
+        "recall": 0.964,
+        "f1": 0.9,
+        "roc_auc": 0.96,
+        "brier": 0.097,
+        "roc_auc_95ci": [
+          0.905,
+          0.996
+        ],
+        "confusion": {
+          "tn": 28,
+          "fp": 5,
+          "fn": 1,
+          "tp": 27
+        }
+      },
+      "hungary": {
+        "records": 58,
+        "with_disease": 21,
+        "accuracy": 0.776,
+        "precision": 0.682,
+        "recall": 0.714,
+        "f1": 0.698,
+        "roc_auc": 0.84,
+        "brier": 0.155,
+        "roc_auc_95ci": [
+          0.722,
+          0.942
+        ],
+        "confusion": {
+          "tn": 30,
+          "fp": 7,
+          "fn": 6,
+          "tp": 15
+        }
+      },
+      "switzerland": {
+        "records": 25,
+        "with_disease": 23,
+        "accuracy": 0.72,
+        "precision": 0.944,
+        "recall": 0.739,
+        "f1": 0.829,
+        "roc_auc": 0.761,
+        "brier": 0.176,
+        "roc_auc_95ci": [
+          0.391,
+          1.0
+        ],
+        "confusion": {
+          "tn": 1,
+          "fp": 1,
+          "fn": 6,
+          "tp": 17
+        }
+      },
+      "va_long_beach": {
+        "records": 40,
+        "with_disease": 30,
+        "accuracy": 0.775,
+        "precision": 0.8,
+        "recall": 0.933,
+        "f1": 0.862,
+        "roc_auc": 0.74,
+        "brier": 0.161,
+        "roc_auc_95ci": [
+          0.547,
+          0.903
+        ],
+        "confusion": {
+          "tn": 3,
+          "fp": 7,
+          "fn": 2,
+          "tp": 28
+        }
+      }
+    }
+  },
+  "explanations": {
+    "logistic_coefficients": {
+      "chest_pain_type_2.0": -0.96,
+      "max_heart_rate": -0.338,
+      "chest_pain_type_3.0": -0.172,
+      "resting_ecg_0.0": -0.117,
+      "resting_ecg_1.0": -0.014,
+      "chest_pain_type_1.0": -0.002,
+      "resting_bp": 0.112,
+      "resting_ecg_2.0": 0.14,
+      "cholesterol": 0.215,
+      "age": 0.247,
+      "fasting_blood_sugar_high_1.0": 0.452,
+      "st_depression": 0.528,
+      "exercise_angina_1.0": 1.002,
+      "chest_pain_type_4.0": 1.144,
+      "missingindicator_cholesterol": 1.144,
+      "sex_male": 1.398
+    },
+    "permutation_importance": {
+      "logistic_regression": {
+        "resting_bp": -0.0011,
+        "resting_ecg": -0.0018,
+        "fasting_blood_sugar_high": 0.0022,
+        "max_heart_rate": 0.0056,
+        "age": 0.0042,
+        "exercise_angina": 0.015,
+        "sex": 0.0214,
+        "cholesterol": 0.029,
+        "st_depression": 0.0345,
+        "chest_pain_type": 0.0699
+      },
+      "random_forest": {
+        "resting_bp": -0.0013,
+        "resting_ecg": 0.0019,
+        "fasting_blood_sugar_high": -0.0002,
+        "max_heart_rate": 0.0049,
+        "age": 0.0088,
+        "exercise_angina": 0.0123,
+        "sex": 0.0148,
+        "cholesterol": 0.0176,
+        "st_depression": 0.0214,
+        "chest_pain_type": 0.0865
+      },
+      "gradient_boosting": {
+        "resting_bp": -0.0006,
+        "resting_ecg": 0.0,
+        "fasting_blood_sugar_high": 0.0,
+        "max_heart_rate": 0.0094,
+        "age": 0.0126,
+        "exercise_angina": 0.0117,
+        "sex": 0.0135,
+        "cholesterol": 0.0167,
+        "st_depression": 0.0262,
+        "chest_pain_type": 0.0851
+      },
+      "xgboost": {
+        "resting_bp": 0.0004,
+        "resting_ecg": 0.0003,
+        "fasting_blood_sugar_high": 0.0009,
+        "max_heart_rate": 0.0071,
+        "age": 0.0089,
+        "exercise_angina": 0.0128,
+        "sex": 0.0156,
+        "cholesterol": 0.0172,
+        "st_depression": 0.026,
+        "chest_pain_type": 0.0769
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "model_name": "logistic_regression",
+  "model_version": "1.0.0",
+  "trained_at": "2026-12-21T12:28:46+00:00",
+  "intended_use": "Research and education only. Not a diagnostic tool.",
+  "target": "has_disease (UCI num > 0)",
+  "threshold": 0.5,
+  "variant": "main_no_flag",
+  "features": [
+    "age",
+    "resting_bp",
+    "cholesterol",
+    "max_heart_rate",
+    "st_depression",
+    "sex",
+    "chest_pain_type",
+    "fasting_blood_sugar_high",
+    "resting_ecg",
+    "exercise_angina"
+  ],
+  "params": {
+    "C": 1
+  },
+  "data": {
+    "dataset": "UCI Heart Disease",
+    "version": "1988",
+    "split_seed": 42,
+    "split_sha256": "8100ee29b18dcd9aea26549e8eb3451a8c842c0327924217f3015b4b0ca22c08",
+    "train_records": 736,
+    "test_records": 184
+  },
+  "selection": {
+    "winner": "logistic_regression",
+    "variant": "main_no_flag",
+    "flag_gain_cv_roc_auc": 0.0062,
+    "flag_gain_left_out_sites_roc_auc": -0.007
+  },
+  "cv": {
+    "roc_auc": 0.882,
+    "roc_auc_sd": 0.018,
+    "recall": 0.838,
+    "brier": 0.139,
+    "params": {
+      "C": 1
+    }
+  },
+  "test": {
+    "records": 184,
+    "with_disease": 102,
+    "accuracy": 0.81,
+    "precision": 0.813,
+    "recall": 0.853,
+    "f1": 0.833,
+    "roc_auc": 0.875,
+    "brier": 0.14,
+    "roc_auc_95ci": [
+      0.82,
+      0.921
+    ],
+    "confusion": {
+      "tn": 62,
+      "fp": 20,
+      "fn": 15,
+      "tp": 87
+    }
+  },
+  "libraries": {
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.2.0"
+  }
+}

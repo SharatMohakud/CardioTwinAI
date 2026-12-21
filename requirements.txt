@@ -26,8 +26,10 @@ scikit-learn>=1.5,<2
 ipykernel>=6.29,<8
 nbconvert>=7.16,<8
 
-# --- Phase 4: risk models (added in Phase 4) ---
-# xgboost, shap, joblib
+# --- Phase 4: risk models ---
+xgboost>=2.1,<4
+shap>=0.46,<1
+joblib>=1.4,<2
 
 # --- Phase 5: ECG deep learning (added in Phase 5) ---
 # torch (CPU build)
