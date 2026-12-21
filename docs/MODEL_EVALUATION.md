@@ -1,3 +1,5 @@
+This page covers two models: the cardiac risk models, and then the [ECG model](#ecg-model-evaluation).
+
 # Cardiac risk models: evaluation
 
 > Research and educational prototype. Not a diagnostic tool.
@@ -138,3 +140,96 @@ Predictions are not stored: the database has no table for them yet.
 - Small, old data: 920 records from the 1980s, about 21% women, ages 28-77. Ages outside that range are accepted but are extrapolation.
 - New hospitals: ROC-AUC averages 0.812 on left-out sites, with 0.746 in Switzerland and 0.754 in VA Long Beach.
 - Imputed values hide uncertainty. A prediction with many imputed features deserves less trust.
+
+# ECG model: evaluation
+
+> Research and educational prototype. Not a diagnostic tool.
+
+Trained on 2026-12-21 with `python -m models.ecg.train`. All numbers come from
+[ecg_metrics.json](model_evaluation/ecg_metrics.json); settings are in [ecg_model_card.json](model_evaluation/ecg_model_card.json).
+
+## ECG result
+
+On the 2,158 test ECGs (fold 10, 1,877 patients) the macro ROC-AUC is **0.928 (0.921-0.935)** and the macro F1 is **0.749**.
+All five classes are right at once in 60.8% of ECGs.
+
+| Class | ECGs with it | ROC-AUC (95% CI) | Threshold | Precision | Recall | F1 | TN / FP / FN / TP |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| NORM (normal) | 963 | 0.947 (0.938-0.955) | 0.51 | 0.834 | 0.894 | 0.863 | 1024 / 171 / 102 / 861 |
+| MI (heart attack) | 550 | 0.921 (0.908-0.932) | 0.38 | 0.755 | 0.733 | 0.744 | 1477 / 131 / 147 / 403 |
+| STTC (ST/T change) | 521 | 0.939 (0.927-0.950) | 0.31 | 0.711 | 0.860 | 0.778 | 1455 / 182 / 73 / 448 |
+| CD (conduction disturbance) | 496 | 0.927 (0.909-0.942) | 0.44 | 0.804 | 0.720 | 0.760 | 1575 / 87 / 139 / 357 |
+| HYP (hypertrophy) | 262 | 0.908 (0.888-0.925) | 0.22 | 0.543 | 0.672 | 0.601 | 1748 / 148 / 86 / 176 |
+
+- **MI:** 147 of 550 are missed.
+- **HYP is the weakest class.** Almost half of its alarms are wrong.
+- **Contradictions:** 101 ECGs are predicted as normal and as having a disease class. The cardiologists' labels do this for 51.
+- 27 ECGs get no class at all.
+
+![ECG results](model_evaluation/ecg_results.png)
+![ECG confusion matrices](model_evaluation/ecg_confusion.png)
+
+## ECG method
+
+- **Data:** PTB-XL at 100 Hz. Folds 1-8 train (17,084 ECGs), fold 9 validates (2,146), fold 10 tests. No patient is in two folds.
+  The 411 ECGs without a superclass are left out.
+- **Signals:** 0.5-40 Hz band-pass. Each lead is scaled with training-fold statistics. Scaling each ECG by itself would remove the
+  voltage differences that define hypertrophy.
+- **Model:** five 1D convolution blocks, average pooling and dropout, with 540,485 parameters. One output per class, because an ECG
+  can have several.
+- **Training:** AdamW, seed 42. It stopped after 18 epochs and kept epoch 12, the best on fold 9 (macro ROC-AUC 0.930).
+- **Time:** about 65 seconds per epoch on the CPU when the computer was otherwise idle, up to 6 minutes when it was busy.
+- **Thresholds** give the best F1 on fold 9. Fold 10 was not used for any choice.
+- The 95% intervals come from 1,000 resamples of the test patients.
+
+## Does the model lean on age?
+
+**Mostly not, but it is less sure that older people are normal.** The model never receives the age, but age can show in the signal.
+
+| Age | ECGs | Macro ROC-AUC | Only-normal ECGs | Wrongly given a disease class |
+| --- | --- | --- | --- | --- |
+| Under 40 | 284 | 0.926 | 218 | 7.8% |
+| 40-54 | 409 | 0.935 | 266 | 11.3% |
+| 55-69 | 703 | 0.914 | 293 | 18.8% |
+| 70 and over | 762 | 0.914 | 135 | 20.0% |
+
+- Age alone reaches only 0.695, and the model averages 0.922 within age bands against 0.928 overall. So it does find disease among
+  people of similar age.
+- False alarms on normal ECGs rise with age, from 7.8% to 20.0%. Normal ECGs may really change with age, or
+  the model may have learned that old means ill. These results cannot tell which.
+- For people of 70 and over, MI (0.890) and HYP (0.886) are weaker than overall.
+- Under 40 there are only 7 MI and 10 HYP cases, so those scores are unreliable.
+
+## Heart rate and signal quality
+
+- **Heart rate** matches the cardiologists' rhythm labels over all folds: median 48.9 for slow rhythm (SBRAD), 70.7 for normal (SR) and
+  108.4 for fast (STACH). Individual heartbeats were not checked, because PTB-XL does not mark them.
+- **Quality flags** mark 20% of ECGs, almost all for baseline jumps. The model is not worse on them (0.942 against 0.925), so
+  a flag means "look at the recording", not "the prediction is wrong".
+
+## Published results, for context
+
+The [PTB-XL benchmark](https://github.com/helme/ecg_ptbxl_benchmarking) (Strodthoff et al., 2021, https://doi.org/10.1109/JBHI.2020.3022989)
+reports macro ROC-AUCs of 0.921 to 0.930 for its neural networks on the same five classes. This model's 0.928 is in that range. It is not a
+strict comparison, because filtering and the handling of ECGs may differ.
+
+## Using the ECG model
+
+```powershell
+python scripts/download_ecg_100hz.py    # 511.5 MB
+python -m models.ecg.dataset            # about 6 minutes
+python -m models.ecg.train              # creates models/ecg/artifacts (not committed); --smoke for a quick trial
+python -m models.ecg.evaluate           # writes the numbers and plots on this page
+python -m models.ecg.predict 131        # example, by PTB-XL record number
+```
+
+`analyze_ecg(source)` takes a PTB-XL record number or the path of a WFDB recording. It returns a probability and yes/no per class,
+heart rate, HRV, R-peak positions and quality flags. Predictions are not stored: the database has no table for them yet.
+
+## ECG limitations
+
+- One dataset, recorded 1989-1996 on one manufacturer's devices. Results on other devices or hospitals are unknown.
+- The labels are cardiologists' readings, and some were never checked by a person.
+- HRV comes from only 10 seconds, so SDNN and RMSSD are rough. Normal HRV measurements take 5 minutes or longer.
+- The model knows five broad groups. It does not name rhythm problems such as atrial fibrillation.
+- The probabilities were not checked for calibration.

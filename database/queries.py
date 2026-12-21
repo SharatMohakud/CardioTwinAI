@@ -46,6 +46,7 @@ def ecg_frame(session: Session) -> pd.DataFrame:
             EcgRecord.age_over_89,
             EcgRecord.height_cm,
             EcgRecord.weight_kg,
+            EcgRecord.scp_codes,
             EcgRecord.superclasses,
             EcgRecord.validated_by_human,
             EcgRecord.strat_fold,

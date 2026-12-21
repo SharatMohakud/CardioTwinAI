@@ -1,0 +1,252 @@
+{
+  "test": {
+    "records": 2158,
+    "patients": 1877,
+    "macro_auc": 0.928,
+    "macro_auc_95ci": [
+      0.921,
+      0.935
+    ],
+    "macro_f1": 0.749,
+    "classes": {
+      "NORM": {
+        "positives": 963,
+        "roc_auc": 0.947,
+        "roc_auc_95ci": [
+          0.938,
+          0.955
+        ],
+        "threshold": 0.51,
+        "precision": 0.834,
+        "recall": 0.894,
+        "f1": 0.863,
+        "confusion": {
+          "tn": 1024,
+          "fp": 171,
+          "fn": 102,
+          "tp": 861
+        }
+      },
+      "MI": {
+        "positives": 550,
+        "roc_auc": 0.921,
+        "roc_auc_95ci": [
+          0.908,
+          0.932
+        ],
+        "threshold": 0.38,
+        "precision": 0.755,
+        "recall": 0.733,
+        "f1": 0.744,
+        "confusion": {
+          "tn": 1477,
+          "fp": 131,
+          "fn": 147,
+          "tp": 403
+        }
+      },
+      "STTC": {
+        "positives": 521,
+        "roc_auc": 0.939,
+        "roc_auc_95ci": [
+          0.927,
+          0.95
+        ],
+        "threshold": 0.31,
+        "precision": 0.711,
+        "recall": 0.86,
+        "f1": 0.778,
+        "confusion": {
+          "tn": 1455,
+          "fp": 182,
+          "fn": 73,
+          "tp": 448
+        }
+      },
+      "CD": {
+        "positives": 496,
+        "roc_auc": 0.927,
+        "roc_auc_95ci": [
+          0.909,
+          0.942
+        ],
+        "threshold": 0.44,
+        "precision": 0.804,
+        "recall": 0.72,
+        "f1": 0.76,
+        "confusion": {
+          "tn": 1575,
+          "fp": 87,
+          "fn": 139,
+          "tp": 357
+        }
+      },
+      "HYP": {
+        "positives": 262,
+        "roc_auc": 0.908,
+        "roc_auc_95ci": [
+          0.888,
+          0.925
+        ],
+        "threshold": 0.22,
+        "precision": 0.543,
+        "recall": 0.672,
+        "f1": 0.601,
+        "confusion": {
+          "tn": 1748,
+          "fp": 148,
+          "fn": 86,
+          "tp": 176
+        }
+      }
+    },
+    "records_with_no_predicted_class": 27,
+    "all_classes_correct": 0.608,
+    "norm_together_with_a_disease": {
+      "predicted": 101,
+      "labelled": 51
+    },
+    "macro_auc_by_quality": {
+      "ok": {
+        "records": 1721,
+        "macro_auc": 0.925
+      },
+      "poor": {
+        "records": 437,
+        "macro_auc": 0.942
+      }
+    }
+  },
+  "age": {
+    "age_alone_auc": {
+      "NORM": 0.781,
+      "MI": 0.71,
+      "STTC": 0.687,
+      "CD": 0.65,
+      "HYP": 0.648,
+      "macro": 0.695
+    },
+    "bands": {
+      "under 40": {
+        "records": 284,
+        "positives": {
+          "NORM": 236,
+          "MI": 7,
+          "STTC": 20,
+          "CD": 37,
+          "HYP": 10
+        },
+        "auc": {
+          "NORM": 0.872,
+          "MI": 0.973,
+          "STTC": 0.94,
+          "CD": 0.882,
+          "HYP": 0.965
+        },
+        "macro_auc": 0.926,
+        "median_norm_probability_of_normal_ecgs": 0.976,
+        "only_normal_ecgs": 218,
+        "share_of_them_given_a_disease_class": 0.078
+      },
+      "40-54": {
+        "records": 409,
+        "positives": {
+          "NORM": 276,
+          "MI": 61,
+          "STTC": 43,
+          "CD": 56,
+          "HYP": 27
+        },
+        "auc": {
+          "NORM": 0.929,
+          "MI": 0.94,
+          "STTC": 0.973,
+          "CD": 0.913,
+          "HYP": 0.92
+        },
+        "macro_auc": 0.935,
+        "median_norm_probability_of_normal_ecgs": 0.962,
+        "only_normal_ecgs": 266,
+        "share_of_them_given_a_disease_class": 0.113
+      },
+      "55-69": {
+        "records": 703,
+        "positives": {
+          "NORM": 308,
+          "MI": 165,
+          "STTC": 178,
+          "CD": 143,
+          "HYP": 93
+        },
+        "auc": {
+          "NORM": 0.918,
+          "MI": 0.887,
+          "STTC": 0.94,
+          "CD": 0.919,
+          "HYP": 0.904
+        },
+        "macro_auc": 0.914,
+        "median_norm_probability_of_normal_ecgs": 0.919,
+        "only_normal_ecgs": 293,
+        "share_of_them_given_a_disease_class": 0.188
+      },
+      "70 and over": {
+        "records": 762,
+        "positives": {
+          "NORM": 143,
+          "MI": 317,
+          "STTC": 280,
+          "CD": 260,
+          "HYP": 132
+        },
+        "auc": {
+          "NORM": 0.959,
+          "MI": 0.89,
+          "STTC": 0.904,
+          "CD": 0.933,
+          "HYP": 0.886
+        },
+        "macro_auc": 0.914,
+        "median_norm_probability_of_normal_ecgs": 0.895,
+        "only_normal_ecgs": 135,
+        "share_of_them_given_a_disease_class": 0.2
+      }
+    },
+    "mean_macro_auc_within_bands": 0.922,
+    "age_vs_norm_probability_in_normal_ecgs_spearman": -0.279
+  },
+  "heart_rate_check": {
+    "SBRAD": {
+      "meaning": "slow",
+      "records": 637,
+      "median_heart_rate": 48.9,
+      "percentiles_5_95": [
+        41.9,
+        59.3
+      ]
+    },
+    "SR": {
+      "meaning": "normal rhythm",
+      "records": 16748,
+      "median_heart_rate": 70.7,
+      "percentiles_5_95": [
+        54.5,
+        95.6
+      ]
+    },
+    "STACH": {
+      "meaning": "fast",
+      "records": 826,
+      "median_heart_rate": 108.4,
+      "percentiles_5_95": [
+        101.0,
+        133.7
+      ]
+    }
+  },
+  "quality_issues_all_records": {
+    "baseline_jump": 4322,
+    "too_few_beats": 54,
+    "flat_lead": 3
+  }
+}

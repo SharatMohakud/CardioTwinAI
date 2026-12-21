@@ -64,6 +64,10 @@ DATASETS = {source.key: source for source in (HEART_DISEASE, PTBXL)}
 
 MAX_ECG_SAMPLES = 20
 
+# PhysioNet's own copy on AWS, about five times faster for many small files. Files are checked
+# against the checksum list from physionet.org.
+PTBXL_MIRROR = "https://physionet-open.s3.amazonaws.com/ptb-xl/1.0.3"
+
 
 def ecg_sample_source(paths: list[str]) -> DatasetSource:
     """A few PTB-XL waveforms for plotting. `paths` are record paths without extension."""

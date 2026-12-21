@@ -1,0 +1,196 @@
+{
+  "model_name": "ecg_cnn_5_blocks",
+  "model_version": "1.0.0",
+  "trained_at": "2026-12-21T17:34:20+00:00",
+  "intended_use": "Research and education only. Not a diagnostic tool.",
+  "classes": [
+    "NORM",
+    "MI",
+    "STTC",
+    "CD",
+    "HYP"
+  ],
+  "thresholds": {
+    "NORM": 0.51,
+    "MI": 0.38,
+    "STTC": 0.31,
+    "CD": 0.44,
+    "HYP": 0.22
+  },
+  "input": "12 leads, 10 s at 100 Hz, 0.5-40 Hz band-pass, mV",
+  "parameters": 540485,
+  "data": {
+    "dataset": "PTB-XL",
+    "version": "1.0.3",
+    "train_folds": "1-8",
+    "validation_fold": 9,
+    "test_fold": 10,
+    "train_records": 17084,
+    "validation_records": 2146
+  },
+  "training": {
+    "seed": 42,
+    "batch": 128,
+    "optimizer": "AdamW, learning rate 0.002, weight decay 0.01",
+    "best_epoch": 12,
+    "minutes": 31.7,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.3309,
+        "val_macro_auc": 0.9098,
+        "learning_rate": 0.002,
+        "seconds": 84.3
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.2878,
+        "val_macro_auc": 0.9157,
+        "learning_rate": 0.002,
+        "seconds": 107.8
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.273,
+        "val_macro_auc": 0.9202,
+        "learning_rate": 0.002,
+        "seconds": 205.2
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.2661,
+        "val_macro_auc": 0.9222,
+        "learning_rate": 0.002,
+        "seconds": 205.4
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.2579,
+        "val_macro_auc": 0.9212,
+        "learning_rate": 0.002,
+        "seconds": 346.5
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.2513,
+        "val_macro_auc": 0.9133,
+        "learning_rate": 0.002,
+        "seconds": 113.4
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.234,
+        "val_macro_auc": 0.9301,
+        "learning_rate": 0.0006,
+        "seconds": 137.7
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.2268,
+        "val_macro_auc": 0.9301,
+        "learning_rate": 0.0006,
+        "seconds": 64.7
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.2245,
+        "val_macro_auc": 0.9274,
+        "learning_rate": 0.0006,
+        "seconds": 64.3
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.212,
+        "val_macro_auc": 0.9304,
+        "learning_rate": 0.00017999999999999998,
+        "seconds": 64.9
+      },
+      {
+        "epoch": 11,
+        "train_loss": 0.208,
+        "val_macro_auc": 0.9292,
+        "learning_rate": 0.00017999999999999998,
+        "seconds": 65.3
+      },
+      {
+        "epoch": 12,
+        "train_loss": 0.2051,
+        "val_macro_auc": 0.9305,
+        "learning_rate": 0.00017999999999999998,
+        "seconds": 65.5
+      },
+      {
+        "epoch": 13,
+        "train_loss": 0.2005,
+        "val_macro_auc": 0.9305,
+        "learning_rate": 5.399999999999999e-05,
+        "seconds": 65.8
+      },
+      {
+        "epoch": 14,
+        "train_loss": 0.1994,
+        "val_macro_auc": 0.9295,
+        "learning_rate": 5.399999999999999e-05,
+        "seconds": 65.6
+      },
+      {
+        "epoch": 15,
+        "train_loss": 0.1974,
+        "val_macro_auc": 0.93,
+        "learning_rate": 1.6199999999999997e-05,
+        "seconds": 74.1
+      },
+      {
+        "epoch": 16,
+        "train_loss": 0.1965,
+        "val_macro_auc": 0.9297,
+        "learning_rate": 1.6199999999999997e-05,
+        "seconds": 67.0
+      },
+      {
+        "epoch": 17,
+        "train_loss": 0.1949,
+        "val_macro_auc": 0.9298,
+        "learning_rate": 4.859999999999999e-06,
+        "seconds": 15007.7
+      },
+      {
+        "epoch": 18,
+        "train_loss": 0.1946,
+        "val_macro_auc": 0.9295,
+        "learning_rate": 4.859999999999999e-06,
+        "seconds": 107.4
+      }
+    ],
+    "note": "Epoch 17 includes about 4 hours in which the computer slept; \"minutes\" leaves that epoch out."
+  },
+  "validation": {
+    "macro_auc": 0.93,
+    "auc": {
+      "NORM": 0.948,
+      "MI": 0.929,
+      "STTC": 0.937,
+      "CD": 0.932,
+      "HYP": 0.907
+    }
+  },
+  "libraries": {
+    "torch": "2.16.0+cpu"
+  },
+  "test": {
+    "records": 2158,
+    "macro_auc": 0.928,
+    "macro_auc_95ci": [
+      0.921,
+      0.935
+    ],
+    "macro_f1": 0.749,
+    "auc": {
+      "NORM": 0.947,
+      "MI": 0.921,
+      "STTC": 0.939,
+      "CD": 0.927,
+      "HYP": 0.908
+    }
+  }
+}

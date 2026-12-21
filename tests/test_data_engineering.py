@@ -89,6 +89,52 @@ def test_failed_download_keeps_the_old_file(tmp_path, monkeypatch, response) -> 
     assert not list(tmp_path.glob("*.part"))
 
 
+class FakeSession:
+    """Serves small files; each url fails as often as `failures` says before it works."""
+
+    def __init__(self, pages: dict[str, bytes], failures: dict[str, int]) -> None:
+        self.pages, self.failures, self.calls = pages, failures, []
+
+    def get(self, url: str, **_: object):
+        self.calls.append(url)
+        if self.failures.get(url, 0) > 0:
+            self.failures[url] -= 1
+            raise requests.ConnectionError("interrupted")
+        response = requests.Response()
+        response.status_code, response._content = 200, self.pages[url]
+        return response
+
+
+def many_files(monkeypatch, failures: dict[str, int]) -> tuple[FakeSession, dict[str, str]]:
+    bodies = {f"r/{i}.dat": f"ecg {i}".encode() for i in range(6)}
+    session = FakeSession({f"http://x/{n}": body for n, body in bodies.items()}, failures)
+    monkeypatch.setattr(download.requests, "Session", lambda: session)
+    monkeypatch.setattr(download.time, "sleep", lambda _: None)
+    return session, {name: hashlib.sha256(body).hexdigest() for name, body in bodies.items()}
+
+
+def test_download_many_retries_repairs_and_skips(tmp_path, monkeypatch) -> None:
+    session, checksums = many_files(monkeypatch, {"http://x/r/3.dat": 2})
+    (tmp_path / "r").mkdir()
+    (tmp_path / "r" / "0.dat").write_bytes(b"ecg 0")  # correct, must be skipped
+    (tmp_path / "r" / "1.dat").write_bytes(b"damaged")  # must be replaced
+    counts = download.download_many("http://x", checksums, tmp_path, workers=2)
+    assert (counts["already_present"], counts["downloaded"]) == (1, 5)
+    assert (tmp_path / "r" / "1.dat").read_bytes() == b"ecg 1"
+    session.calls.clear()
+    assert download.download_many("http://x", checksums, tmp_path)["already_present"] == 6
+    assert session.calls == []
+
+
+def test_download_many_reports_files_that_keep_failing(tmp_path, monkeypatch) -> None:
+    _, checksums = many_files(monkeypatch, {"http://x/r/3.dat": 99})
+    checksums["r/4.dat"] = "0" * 64
+    with pytest.raises(download.DownloadError, match="2 files failed"):
+        download.download_many("http://x", checksums, tmp_path, workers=2)
+    saved = sorted(path.name for path in (tmp_path / "r").iterdir())
+    assert saved == ["0.dat", "1.dat", "2.dat", "5.dat"]
+
+
 # --- UCI Heart Disease ------------------------------------------------------
 
 

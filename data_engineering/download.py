@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import requests
@@ -93,3 +96,77 @@ def download_dataset(source: DatasetSource, raw_dir: Path, force: bool = False) 
             download_file(remote, folder)
     verify_checksums(source, folder)
     return folder
+
+
+def _fetch_verified(
+    session: requests.Session, url: str, target: Path, checksum: str, attempts: int
+) -> int:
+    """Download one small file into memory, check it, then save it. Returns its size."""
+    for attempt in range(1, attempts + 1):
+        try:
+            response = session.get(url, timeout=TIMEOUT_SECONDS)
+            response.raise_for_status()
+            body = response.content
+            if hashlib.sha256(body).hexdigest() != checksum:
+                raise DownloadError(f"checksum mismatch for {target.name}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            partial = target.with_name(target.name + ".part")
+            partial.write_bytes(body)
+            partial.replace(target)
+            return len(body)
+        except (requests.RequestException, DownloadError) as exc:
+            if attempt == attempts:
+                raise DownloadError(f"could not download {url}: {exc}") from exc
+            time.sleep(2**attempt)
+    raise AssertionError("unreachable")
+
+
+def download_many(
+    base_url: str,
+    checksums: dict[str, str],
+    folder: Path,
+    workers: int = 16,
+    attempts: int = 4,
+) -> dict[str, int]:
+    """Download many small files in parallel. Every file is checked, also those already there.
+
+    Can be stopped and started again: files that are present and correct are skipped.
+    """
+    counts = {"already_present": 0, "downloaded": 0, "bytes": 0}
+    missing = []
+    for name, checksum in checksums.items():
+        target = folder / name
+        if target.exists() and sha256_of(target) == checksum:
+            counts["already_present"] += 1
+            counts["bytes"] += target.stat().st_size
+        else:
+            missing.append(name)
+    logger.info("%d files present, %d to download", counts["already_present"], len(missing))
+
+    local = threading.local()
+
+    def fetch(name: str) -> int:
+        if not hasattr(local, "session"):  # one connection per thread, reused for speed
+            local.session = requests.Session()
+        return _fetch_verified(
+            local.session, f"{base_url}/{name}", folder / name, checksums[name], attempts
+        )
+
+    failures: list[str] = []
+    with ThreadPoolExecutor(workers) as pool:
+        futures = [pool.submit(fetch, name) for name in missing]
+        for done, future in enumerate(as_completed(futures), start=1):
+            try:
+                counts["bytes"] += future.result()
+                counts["downloaded"] += 1
+            except DownloadError as exc:
+                failures.append(str(exc))
+                logger.warning("%s", exc)
+                if len(failures) >= 50:  # the connection is probably down
+                    pool.shutdown(wait=False, cancel_futures=True)
+                    break
+            if done % 2000 == 0:
+                logger.info("%d of %d downloaded", done, len(missing))
+    if failures:
+        raise DownloadError(f"{len(failures)} files failed; run again to continue. {failures[0]}")
+    return counts

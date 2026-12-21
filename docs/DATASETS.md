@@ -11,6 +11,7 @@ The datasets have different patients. They are never merged into one patient.
 | Contents | 4 hospital sites, 14 columns | 21,799 ten-second 12-lead ECGs, 18,869 patients | 48 half-hour 2-lead ECGs, 47 subjects |
 | Full download | 126 KB | 1.7 GB zip, 3.0 GB unpacked | 73.5 MB zip |
 | Phase 2 download | All | Metadata only, about 14 MB | Nothing |
+| Phase 5 download | - | All 100 Hz signals, 511.5 MB. No 500 Hz files | Nothing |
 | Source | [UCI](https://archive.ics.uci.edu/dataset/45/heart+disease) | [PhysioNet](https://physionet.org/content/ptb-xl/1.0.3/) | [PhysioNet](https://physionet.org/content/mitdb/1.0.0/) |
 
 ## Commands
@@ -20,6 +21,8 @@ python scripts/download_data.py   # to data/raw
 python scripts/build_data.py      # to data/processed, with a *_quality.json report each
 python scripts/make_splits.py     # needs the loaded database; writes the splits and docs/SPLITS.md
 python scripts/download_ecg_samples.py   # optional: 10 sample ECGs for the plots in notebook 02
+python scripts/download_ecg_100hz.py     # all 100 Hz ECG signals, 511.5 MB; run again to continue
+python -m models.ecg.dataset             # filtered signals, heart rate and quality to data/processed/ecg (1 GB)
 
 # Run the notebooks and save them as HTML in docs/eda
 python -m nbconvert --execute --to html --output-dir docs/eda notebooks/01_clinical_eda.ipynb notebooks/02_ecg_eda.ipynb
@@ -83,6 +86,15 @@ Limitations: recorded 1989-1996 on one manufacturer's devices; height and weight
 - Missing: height in 14,825 records (68.0%), weight in 12,378 (56.8%). Age, sex and report are never missing.
 - 293 records have an age above 89. 5,743 records are not marked as validated by a human.
 - No patient is in more than one fold. Each fold has 2,173 to 2,198 records.
+
+### 100 Hz signals (Phase 5, 2026-12-21)
+
+- 43,598 files (a header and a signal file per ECG), 511.5 MB. Every file matched the publisher's SHA-256 list.
+- They come from PhysioNet's own AWS copy (`physionet-open.s3.amazonaws.com`), because it is faster.
+- Each signal is band-pass filtered at 0.5-40 Hz, which also removes baseline wander. Values stay in mV.
+- 411 records have no superclass. They get a heart rate and quality flags, but are left out of training and scoring,
+  because an empty label would wrongly tell the model that nothing is present.
+- Quality flags mark 20% of records: 4,322 baseline jumps, 54 with too few beats and 3 with a flat lead. Nothing is removed.
 
 ## Phase 3 decisions
 
