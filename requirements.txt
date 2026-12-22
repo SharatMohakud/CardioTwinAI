@@ -45,5 +45,5 @@ uvicorn[standard]>=0.30,<1
 httpx>=0.27,<1            # TestClient in the tests
 python-multipart>=0.0.9,<1 # ECG file uploads
 
-# --- Phase 9: dashboard (added in Phase 9) ---
-# streamlit
+# --- Phase 9: dashboard (talks to the API with httpx; plotly is listed under Phase 3) ---
+streamlit>=1.57,<2

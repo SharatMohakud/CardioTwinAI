@@ -41,6 +41,10 @@ class Settings(BaseSettings):
     api_port: int = Field(default=8000, ge=1, le=65535)
     api_key: str = "change_me"
 
+    # Dashboard (Phase 9): where the Streamlit app finds the API
+    api_url: str = "http://127.0.0.1:8000"
+    api_timeout_s: float = Field(default=60, gt=0, le=600)
+
     # Optional language model for the assistant (decided in Phase 7)
     llm_provider: Literal["none", "anthropic", "openai"] = "none"
     llm_api_key: str = ""

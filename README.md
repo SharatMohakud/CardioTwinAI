@@ -18,7 +18,7 @@ CardioTwin AI builds a computational representation of a patient's cardiovascula
 | 6 | Digital twin simulation | Done |
 | 7 | Health monitoring agent + LangGraph routing | Done |
 | 8 | FastAPI backend + PostgreSQL | Done |
-| 9 | Streamlit dashboard | Not started |
+| 9 | Streamlit dashboard | Done |
 | 10 | Integration, testing, deployment prep | Not started |
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/AGENTS.md](docs/AGENTS.md), [docs/API.md](docs/API.md) and [docs/PROGRESS_LOG.md](docs/PROGRESS_LOG.md).
@@ -37,6 +37,14 @@ python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
 Then open http://127.0.0.1:8000/docs, click **Authorize** and paste the key from `.env`.
+
+Run the dashboard in a second PowerShell window while the API runs (details in [docs/DASHBOARD.md](docs/DASHBOARD.md)):
+
+```powershell
+python -m streamlit run dashboard/app.py
+```
+
+Then open http://127.0.0.1:8501. The dashboard only talks to the API; it reads `API_URL` and `API_KEY` from `.env`.
 
 ## Tech stack
 

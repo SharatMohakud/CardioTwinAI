@@ -36,9 +36,22 @@ from database.models import (
 from digital_twin.state import APP_DATASETS, _find_patient
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+EVALUATION_DIR = PROJECT_ROOT / "docs" / "model_evaluation"
 MODEL_CARDS = {
-    "cardiac_risk": PROJECT_ROOT / "docs" / "model_evaluation" / "model_card.json",
-    "ecg": PROJECT_ROOT / "docs" / "model_evaluation" / "ecg_model_card.json",
+    "cardiac_risk": EVALUATION_DIR / "model_card.json",
+    "ecg": EVALUATION_DIR / "ecg_model_card.json",
+}
+MODEL_METRICS = {
+    "cardiac_risk": EVALUATION_DIR / "metrics.json",
+    "ecg": EVALUATION_DIR / "ecg_metrics.json",
+}
+# Figures written by the Phase 4 and 5 evaluation scripts; only these names can be served.
+FIGURES = {
+    "roc_and_calibration": "roc_and_calibration.png",
+    "logistic_coefficients": "logistic_coefficients.png",
+    "permutation_importance": "permutation_importance.png",
+    "ecg_results": "ecg_results.png",
+    "ecg_confusion": "ecg_confusion.png",
 }
 
 
@@ -266,6 +279,25 @@ def get_upload(session: Session, upload_id: str) -> EcgUpload:
 
 
 # --- analytics -------------------------------------------------------------------------------------
+
+
+def model_evaluation() -> dict:
+    """Model cards and stored test metrics, exactly as the evaluation scripts wrote them."""
+    result = {}
+    for name in MODEL_CARDS:
+        card, metrics = MODEL_CARDS[name], MODEL_METRICS[name]
+        result[name] = {
+            "card": json.loads(card.read_text(encoding="utf-8")) if card.exists() else None,
+            "metrics": json.loads(metrics.read_text(encoding="utf-8")) if metrics.exists() else None,
+        }
+    result["figures"] = sorted(name for name, file in FIGURES.items() if (EVALUATION_DIR / file).exists())
+    return result
+
+
+def figure_path(name: str) -> Path:
+    if name not in FIGURES or not (EVALUATION_DIR / FIGURES[name]).exists():
+        raise NotFoundError(f"no evaluation figure {name!r}")
+    return EVALUATION_DIR / FIGURES[name]
 
 
 def _count(session: Session, model) -> int:

@@ -12,6 +12,7 @@ from api.deps import SessionDep
 from api.errors import ConflictError, InvalidInputError
 from api.schemas.results import (
     EcgAnalysis,
+    EcgSignal,
     EcgUploadOut,
     EventOut,
     MonitoringOut,
@@ -88,6 +89,25 @@ def patient_ecg(patient_id: str, dataset: str | None = None, session: Session = 
 @ecg.post("/ecg/records/{ecg_id}/analysis", response_model=EcgAnalysis, summary="Analyse a stored PTB-XL ECG")
 def analyze_record(ecg_id: str, session: Session = SessionDep) -> EcgAnalysis:
     return _analyze_stored(services.stored_ecg(session, ecg_id))
+
+
+@ecg.get("/ecg/records/{ecg_id}/signal", response_model=EcgSignal,
+         summary="The first seconds of a stored PTB-XL ECG with R-peaks, for plotting")
+def record_signal(ecg_id: str, seconds: float = Query(10, gt=0, le=10), session: Session = SessionDep) -> EcgSignal:
+    from models.ecg.predict import LEADS, read_ecg
+    from models.ecg.signal import detect_r_peaks, measure_heartbeats
+
+    row = services.stored_ecg(session, ecg_id)
+    signal, rate = read_ecg(int(row.external_id))
+    signal = signal[: int(seconds * rate)]
+    peaks = detect_r_peaks(signal[:, LEADS.index("II")], rate)
+    return EcgSignal(
+        ecg_id=row.external_id, patient_id=row.patient.external_id, recorded_at=row.recorded_at,
+        sampling_rate=rate, seconds=round(len(signal) / rate, 2),
+        leads={name: [round(float(v), 4) for v in signal[:, i]] for i, name in enumerate(LEADS)},
+        r_peaks_s=[round(float(p) / rate, 3) for p in peaks],
+        heart_rate_bpm=measure_heartbeats(signal, rate).heart_rate,
+    )
 
 
 @ecg.post("/ecg/uploads", response_model=EcgUploadOut, status_code=status.HTTP_201_CREATED,

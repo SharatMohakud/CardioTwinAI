@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Query, Request
+from fastapi.responses import FileResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -49,3 +50,14 @@ def history(limit: int = Query(20, ge=1, le=200), patient_id: str | None = None,
 @analytics.get("/summary", summary="Counts, class balance, model metrics and recent activity")
 def summary(session: Session = SessionDep) -> dict:
     return services.analytics(session)
+
+
+@analytics.get("/models", summary="Model cards and stored test metrics of the risk and ECG models")
+def models() -> dict:
+    return services.model_evaluation()
+
+
+@analytics.get("/figures/{name}", summary="An evaluation figure (PNG) written by the evaluation scripts",
+               response_class=FileResponse)
+def figure(name: str) -> FileResponse:
+    return FileResponse(services.figure_path(name), media_type="image/png")

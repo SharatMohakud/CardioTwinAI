@@ -438,6 +438,39 @@ def test_bad_ecg_upload_is_rejected(client, engine, tmp_path, files, data, fragm
     assert not folder.exists() or not any(folder.iterdir())  # nothing is kept from a rejected upload
 
 
+def test_ecg_signal_for_plotting(client, monkeypatch) -> None:
+    rng = np.random.default_rng(0)
+    signal = rng.normal(0, 0.02, (1000, 12)).astype(np.float32)
+    for beat in range(40, 1000, 80):  # a sharp beat every 0.8 s: 75 bpm
+        signal[beat - 2: beat + 3] += np.array([0.3, 0.8, 1.5, 0.8, 0.3], dtype=np.float32)[:, None]
+    monkeypatch.setattr(ecg_predict, "read_ecg", lambda record: (signal, 100))
+    patient = client.get("/patients", headers=KEY, params={"dataset": "ptbxl", "limit": 1}).json()["items"][0]
+    ecg_id = client.get(f"/patients/{patient['patient_id']}/measurements", headers=KEY).json()[-1]["record_id"]
+    body = client.get(f"/ecg/records/{ecg_id}/signal", headers=KEY).json()
+    assert list(body["leads"]) == list(ecg_predict.LEADS) and len(body["leads"]["II"]) == 1000
+    assert body["sampling_rate"] == 100 and body["seconds"] == 10 and body["source"] == "measured"
+    assert len(body["r_peaks_s"]) == 12 and body["heart_rate_bpm"] == 75.0
+    assert np.allclose(np.diff(body["r_peaks_s"]), 0.8, atol=0.02)
+    short = client.get(f"/ecg/records/{ecg_id}/signal", headers=KEY, params={"seconds": 2.5}).json()
+    assert len(short["leads"]["I"]) == 250
+    assert client.get(f"/ecg/records/{ecg_id}/signal", headers=KEY, params={"seconds": 60}).status_code == 422
+    assert client.get("/ecg/records/999999/signal", headers=KEY).status_code == 404
+
+
+def test_model_evaluation_and_figures(client) -> None:
+    body = client.get("/analytics/models", headers=KEY).json()
+    assert set(body) == {"cardiac_risk", "ecg", "figures"}
+    for name in ("cardiac_risk", "ecg"):  # the committed model cards and metrics
+        assert body[name]["card"]["model_name"] and body[name]["metrics"]["test"]
+    for name in body["figures"]:
+        response = client.get(f"/analytics/figures/{name}", headers=KEY)
+        assert response.status_code == 200 and response.headers["content-type"] == "image/png"
+        assert response.content[:4] == b"\x89PNG"
+    for bad in ["model_card", "..%2F..%2F.env", "shap_xgboost"]:  # only listed figures are served
+        assert client.get(f"/analytics/figures/{bad}", headers=KEY).status_code == 404
+    assert client.get("/analytics/models").status_code == 401
+
+
 # --- monitoring, agent, analytics ------------------------------------------------------------------
 
 

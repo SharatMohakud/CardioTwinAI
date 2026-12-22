@@ -44,6 +44,20 @@ class EcgAnalysis(BaseModel):
     result: ECGResult
 
 
+class EcgSignal(BaseModel):
+    """The first seconds of a stored ECG for plotting. Values in mV, R-peaks from lead II."""
+
+    ecg_id: str
+    patient_id: str
+    recorded_at: datetime | None
+    sampling_rate: int
+    seconds: float
+    leads: dict[str, list[float]]  # lead name -> samples
+    r_peaks_s: list[float]  # R-peak times in seconds (lead II)
+    heart_rate_bpm: float | None
+    source: str = "measured"
+
+
 class EcgUploadOut(BaseModel):
     upload_id: str
     file_format: str

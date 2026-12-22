@@ -63,6 +63,7 @@ CORS allows only the Streamlit dashboard (`http://localhost:8501` and `http://12
 | GET | `/patients/{id}/risk` | Risk from the latest stored values; `save=true` stores the twin and prediction |
 | GET | `/patients/{id}/predictions` | Stored risk predictions, newest first |
 | GET | `/patients/{id}/ecg` | Analyse the patient's latest PTB-XL ECG |
+| GET | `/ecg/records/{ecg_id}/signal?seconds=10` | The measured 12-lead signal (0 < seconds <= 10) with R-peak times from lead II, for plotting |
 | POST | `/ecg/records/{ecg_id}/analysis` | Analyse one stored PTB-XL ECG |
 | POST | `/ecg/uploads` | Upload a WFDB `.hea` + `.dat` pair or a `.npy` array and analyse it |
 | GET | `/ecg/uploads/{upload_id}` | A stored upload and its analysis |
@@ -75,6 +76,8 @@ CORS allows only the Streamlit dashboard (`http://localhost:8501` and `http://12
 | POST | `/agent/query` | Ask the agents: `{"query": "...", "patient_id": null}`; answer, sections and trace |
 | GET | `/agent/history` | Logged agent runs, newest first (`limit`, `patient_id`) |
 | GET | `/analytics/summary` | Counts, class balance, model test metrics (from the model cards), recent runs |
+| GET | `/analytics/models` | Model cards and stored test metrics of both models, and the figure names below (Phase 9) |
+| GET | `/analytics/figures/{name}` | One evaluation figure (PNG) from a fixed allowlist; any other name is 404 (Phase 9) |
 
 ### App patients and measurements
 
