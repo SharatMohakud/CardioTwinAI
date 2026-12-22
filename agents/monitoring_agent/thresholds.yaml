@@ -1,0 +1,85 @@
+# Health monitoring thresholds for CardioTwin AI.
+#
+# CONFIGURABLE, EDUCATIONAL, NOT CLINICAL ADVICE.
+# They flag values for a human to look at. They are not a diagnosis, and guidelines apply them to
+# repeated, standardised measurements, which these datasets do not have (UCI: one reading per person).
+#
+# Rules of one parameter are checked from top to bottom; the first that matches gives the event.
+# op is one of: <, <=, >, >=, ==, !=
+
+label: "Configurable, educational, not clinical advice"
+version: 1
+
+thresholds:
+  systolic_bp:
+    unit: mmHg
+    rules:
+      # ACC/AHA 2017 high blood pressure guideline (Whelton et al., Hypertension 2018;71:e13-e115,
+      # doi:10.1161/HYP.0000000000000065): hypertensive crisis is systolic ABOVE 180 mmHg,
+      # stage 2 hypertension is 140 or more, stage 1 is 130-139.
+      - {op: ">", value: 180, severity: critical, message: "Systolic pressure above 180 mmHg (ACC/AHA 2017 hypertensive crisis range)"}
+      - {op: ">=", value: 140, severity: warning, message: "Systolic pressure of 140 mmHg or more (ACC/AHA 2017 stage 2 range)"}
+      - {op: ">=", value: 130, severity: info, message: "Systolic pressure 130-139 mmHg (ACC/AHA 2017 stage 1 range)"}
+
+  heart_rate:
+    unit: bpm
+    rules:
+      # 2018 ACC/AHA/HRS bradycardia guideline (Kusumoto et al., Circulation 2019;140:e382-e482):
+      # sinus bradycardia is a rate below 50 bpm.
+      - {op: "<", value: 50, severity: warning, message: "Resting heart rate below 50 bpm (ACC/AHA/HRS 2018 bradycardia definition)"}
+      # 2015 ACC/AHA/HRS supraventricular tachycardia guideline (Page et al., Circulation 2016;133:e506-e574):
+      # sinus tachycardia is a rate above 100 bpm.
+      - {op: ">", value: 100, severity: warning, message: "Resting heart rate above 100 bpm (ACC/AHA/HRS 2015 tachycardia definition)"}
+
+  cholesterol:
+    unit: mg/dL
+    rules:
+      # NCEP Adult Treatment Panel III (Circulation 2002;106:3143-3421): total cholesterol 240 mg/dL or more
+      # is high, 200-239 is borderline high.
+      - {op: ">=", value: 240, severity: warning, message: "Total cholesterol of 240 mg/dL or more (NCEP ATP III: high)"}
+      - {op: ">=", value: 200, severity: info, message: "Total cholesterol 200-239 mg/dL (NCEP ATP III: borderline high)"}
+
+  spo2:
+    unit: "%"
+    rules:
+      # British Thoracic Society oxygen guideline (O'Driscoll et al., Thorax 2017;72:i1-i90):
+      # target saturation for most acutely ill adults is 94-98%.
+      - {op: "<", value: 94, severity: warning, message: "Oxygen saturation below 94% (below the BTS 2017 target range)"}
+
+  fasting_blood_sugar_high:
+    unit: null
+    rules:
+      # UCI Heart Disease records only whether fasting blood sugar was above 120 mg/dL.
+      # For comparison, the ADA Standards of Care define diabetes as fasting glucose of 126 mg/dL or more.
+      - {op: "==", value: true, severity: info, message: "Fasting blood sugar above 120 mg/dL was recorded (UCI flag; not a diabetes diagnosis)"}
+
+  ecg_quality:
+    unit: null
+    rules:
+      # Project rule (Phase 5 quality checks): a flat lead, too few or too many beats, or a baseline jump.
+      - {op: "!=", value: "ok", severity: warning, message: "ECG signal quality problem; look at the recording before trusting values from it"}
+
+# Shown when the value exists. Task Force of the ESC and NASPE (Circulation 1996;93:1043-1065):
+# short-term HRV should come from 5-minute recordings. These ECGs are 10 seconds long.
+caveats:
+  hrv_sdnn: "HRV from a 10-second ECG is rough; the standard short-term recording is 5 minutes (ESC/NASPE 1996)."
+  hrv_rmssd: "HRV from a 10-second ECG is rough; the standard short-term recording is 5 minutes (ESC/NASPE 1996)."
+
+# Project choices, not from a guideline: the smallest change between the first and latest stored
+# measurement that is reported (change_from_baseline), and the change below which a trend is "stable".
+change_from_baseline:
+  systolic_bp: 20
+  cholesterol: 40
+  heart_rate: 20
+  weight: 5
+trend_tolerance:
+  systolic_bp: 5
+  cholesterol: 10
+  heart_rate: 5
+  weight: 1
+
+# Values a monitoring check expects. Missing or unrecorded ones are reported.
+expected: [systolic_bp, heart_rate, cholesterol, spo2]
+
+# Project choice: a measurement older than this is reported as outdated.
+outdated_after_days: 365

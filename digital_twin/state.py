@@ -92,6 +92,8 @@ PARAMETERS: dict[str, ParameterInfo] = {
     "heart_rate": ParameterInfo("bpm", "resting heart rate", "number", (20, 250)),
     "hrv_sdnn": ParameterInfo("ms", "heart rate variability, SDNN, from 10 s", "number", (0, 500)),
     "hrv_rmssd": ParameterInfo("ms", "heart rate variability, RMSSD, from 10 s", "number", (0, 500)),
+    "ecg_quality": ParameterInfo(None, "ECG signal quality: ok, or the problems found", "text", None,
+                                 changeable=False),
     "spo2": ParameterInfo("%", "blood oxygen saturation", "number", (50, 100)),
     "height": ParameterInfo("cm", "height", "number", (50, 250)),
     "weight": ParameterInfo("kg", "weight", "number", (20, 300)),
@@ -275,14 +277,14 @@ def _ecg_parameters(record: EcgRecord, dataset: str, use_ecg_model: bool) -> dic
     """Heart rate and HRV calculated from the stored signal, and the ECG model's class probabilities."""
     if not use_ecg_model:
         reason = "ECG analysis was not requested."
-        return {name: _unavailable(name, reason) for name in [*ECG_DERIVED, *_ecg_names()]}
+        return {name: _unavailable(name, reason) for name in _ecg_outputs()}
     try:
         from models.ecg.predict import analyze_ecg  # loads torch only when needed
 
         result = analyze_ecg(int(record.external_id))
     except (ImportError, ModelNotTrainedError, ValueError) as exc:  # EcgInputError is a ValueError
         reason = f"ECG analysis not possible: {exc}"
-        return {name: _unavailable(name, reason) for name in [*ECG_DERIVED, *_ecg_names()]}
+        return {name: _unavailable(name, reason) for name in _ecg_outputs()}
 
     parameters = {}
     measured = {"heart_rate_bpm": result.heart_rate_bpm, "sdnn_ms": result.hrv.sdnn_ms,
@@ -299,6 +301,11 @@ def _ecg_parameters(record: EcgRecord, dataset: str, use_ecg_model: bool) -> dic
                 timestamp=record.recorded_at,
                 note=f"Calculated from ECG {record.external_id} (10 s); {quality}.",
             )
+    parameters["ecg_quality"] = Parameter(
+        value="ok" if result.quality.status == "ok" else "poor: " + ", ".join(result.quality.issues),
+        unit=None, source="measured", source_dataset=dataset, timestamp=record.recorded_at,
+        note=f"Checked on ECG {record.external_id}.",
+    )
     for name, probability in result.probabilities.items():
         parameters[f"ecg_{name.lower()}"] = Parameter(
             value=probability, unit="probability", source="predicted",
@@ -312,12 +319,17 @@ def _ecg_names() -> list[str]:
     return [f"ecg_{name.lower()}" for name in SUPERCLASSES]
 
 
+def _ecg_outputs() -> list[str]:
+    return [*ECG_DERIVED, "ecg_quality", *_ecg_names()]
+
+
 def build_twin(
     session: Session,
     patient_id: str,
     dataset: str | None = None,
     model_path: Path = MODEL_PATH,
     use_ecg_model: bool = True,
+    with_risk: bool = True,
 ) -> TwinState:
     """Baseline twin from the patient's latest stored measurements. Reads only; changes nothing."""
     patient = _find_patient(session, patient_id, dataset)
@@ -339,7 +351,7 @@ def build_twin(
         latest = records[-1]
         parameters.update(_uci_parameters(latest, key, model_path))
         latest_record = history[-1].record_id
-        for name in ("heart_rate", "hrv_sdnn", "hrv_rmssd", *_ecg_names()):
+        for name in _ecg_outputs():
             parameters[name] = _unavailable(name, "No ECG signal is stored for UCI patients.")
         for name in ("diastolic_bp", "fasting_glucose", "spo2", "height", "weight"):
             parameters[name] = _unavailable(name, NOT_IN_DATASET[key])
@@ -374,7 +386,7 @@ def build_twin(
         latest_record=latest_record, parameters=parameters, history=history,
         database_patient_id=patient.id,
     )
-    result, reason = risk_of(state, model_path)
+    result, reason = risk_of(state, model_path) if with_risk else (None, "Risk prediction was not requested.")
     parameters["cardiac_risk"] = _risk_parameter(result, "predicted", reason)
     return state.model_copy(update={"parameters": dict(sorted(parameters.items(), key=_order))})
 

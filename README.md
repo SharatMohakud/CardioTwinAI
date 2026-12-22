@@ -16,12 +16,18 @@ CardioTwin AI builds a computational representation of a patient's cardiovascula
 | 4 | Cardiac risk prediction models | Done |
 | 5 | ECG deep learning | Done |
 | 6 | Digital twin simulation | Done |
-| 7 | Health monitoring agent + LangGraph routing | Not started |
+| 7 | Health monitoring agent + LangGraph routing | Done |
 | 8 | FastAPI backend + PostgreSQL | Not started |
 | 9 | Streamlit dashboard | Not started |
 | 10 | Integration, testing, deployment prep | Not started |
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/PROGRESS_LOG.md](docs/PROGRESS_LOG.md).
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/AGENTS.md](docs/AGENTS.md) and [docs/PROGRESS_LOG.md](docs/PROGRESS_LOG.md).
+
+Ask a question (rule-based, no LLM or API key needed):
+
+```powershell
+python scripts/ask.py "Analyze the cardiac risk of patient cleveland-0001"
+```
 
 ## Tech stack
 

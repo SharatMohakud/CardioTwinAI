@@ -1,1 +1,1 @@
-"""routing_agent package (CardioTwin AI). Implemented in a later phase."""
+"""Routing agent: rule-based intents and the LangGraph graph (no LLM)."""

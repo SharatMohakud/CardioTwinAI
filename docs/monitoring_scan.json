@@ -1,0 +1,41 @@
+{
+  "scanned_at": "2026-12-22T03:59:47.220371+00:00",
+  "counts": {
+    "heart_disease": {
+      "insufficient_history / info": 903,
+      "missing / info": 245,
+      "patients": 920,
+      "patients with a warning or critical threshold flag": 541,
+      "threshold / critical": 8,
+      "threshold / critical / systolic_bp / > 180 mmHg": 8,
+      "threshold / info": 546,
+      "threshold / info / cholesterol / >= 200 mg/dL": 231,
+      "threshold / info / fasting_blood_sugar_high / == True": 138,
+      "threshold / info / systolic_bp / >= 130 mmHg": 177,
+      "threshold / warning": 662,
+      "threshold / warning / cholesterol / >= 240 mg/dL": 359,
+      "threshold / warning / systolic_bp / >= 140 mmHg": 303,
+      "unavailable / info": 920,
+      "undated / info": 920
+    },
+    "ptbxl": {
+      "caveat / info": 18831,
+      "change_from_baseline / warning": 471,
+      "change_from_baseline / warning / heart_rate": 471,
+      "insufficient_history / info": 16758,
+      "outdated / info": 18869,
+      "patients": 18869,
+      "patients with a warning or critical threshold flag": 5314,
+      "threshold / warning": 5807,
+      "threshold / warning / ecg_quality / != ok": 3797,
+      "threshold / warning / heart_rate / < 50 bpm": 594,
+      "threshold / warning / heart_rate / > 100 bpm": 1416,
+      "trend / info": 2610,
+      "trend / info / heart_rate / falling": 767,
+      "trend / info / heart_rate / rising": 672,
+      "trend / info / heart_rate / stable": 672,
+      "trend / info / weight / stable": 499,
+      "unavailable / info": 18869
+    }
+  }
+}

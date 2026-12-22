@@ -1,1 +1,1 @@
-"""response_aggregator package (CardioTwin AI). Implemented in a later phase."""
+"""Response aggregator: one labelled answer from all agent results."""

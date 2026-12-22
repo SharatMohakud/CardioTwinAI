@@ -22,8 +22,10 @@ erDiagram
 | `digital_twin_states` | A saved twin, `baseline` or `scenario`, with every value and its source (JSON) |
 | `simulation_runs` | One what-if run: the two states, the changes, the assumptions and the risk difference |
 | `cardiac_risk_predictions` | One risk model output, with model name and version, inputs and imputed inputs |
+| `agent_execution_logs` | One question to the agents: intents, agents run, trace with timings, errors, status (migration 0003) |
+| `health_monitoring_events` | One monitoring finding, with severity, rule, value source and rules version (migration 0003) |
 
-The first four tables hold measured data; the last three (migration 0002) hold what the models and simulations produce.
+The first four tables hold measured data; the others hold what the models, simulations and agents produce.
 
 ## Design decisions
 

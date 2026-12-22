@@ -1,1 +1,4 @@
-"""ecg_agent package (CardioTwin AI). Implemented in a later phase."""
+"""ECG agent: analysis of a PTB-XL patient's latest ECG (Phase 5 model)."""
+from agents.specialists import ecg_agent
+
+__all__ = ["ecg_agent"]

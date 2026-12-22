@@ -3,7 +3,7 @@
 Measured data (datasets, patients, clinical_records, ecg_records) is kept apart from what
 models and simulations produce (digital_twin_states, simulation_runs, cardiac_risk_predictions).
 Simulations only ever insert into the second group; they never change measured rows.
-Agent logs are added by a later migration.
+Agent runs and monitoring events (migration 0003) are also kept apart from measured data.
 """
 from __future__ import annotations
 
@@ -226,3 +226,58 @@ class CardiacRiskPrediction(Base):
 
     twin_state: Mapped[DigitalTwinState | None] = relationship()
     simulation_run: Mapped[SimulationRun | None] = relationship(back_populates="predictions")
+
+
+class AgentExecutionLog(Base):
+    """One question answered by the agent graph: route, trace, errors and timing."""
+
+    __tablename__ = "agent_execution_logs"
+    __table_args__ = (
+        CheckConstraint("status IN ('running', 'ok', 'partial', 'failed', 'fallback')", name="status_valid"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[str] = mapped_column(String(36), unique=True)
+    query: Mapped[str] = mapped_column(Text)
+    patient_id: Mapped[int | None] = mapped_column(
+        ForeignKey("patients.id", ondelete="SET NULL"), index=True
+    )
+    intents: Mapped[list] = mapped_column(JsonType)
+    agents: Mapped[list] = mapped_column(JsonType)
+    trace: Mapped[list] = mapped_column(JsonType)
+    errors: Mapped[list] = mapped_column(JsonType)
+    status: Mapped[str] = mapped_column(String(20))
+    classifier: Mapped[str] = mapped_column(String(20))  # "rules"; an LLM name if one is added later
+    duration_ms: Mapped[float | None] = mapped_column(Double)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class HealthMonitoringEvent(Base):
+    """A monitoring finding about measured data. Educational flags, not clinical alerts."""
+
+    __tablename__ = "health_monitoring_events"
+    __table_args__ = (
+        CheckConstraint("severity IN ('info', 'warning', 'critical')", name="severity_valid"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = mapped_column(
+        ForeignKey("patients.id", ondelete="CASCADE"), index=True
+    )
+    agent_log_id: Mapped[int | None] = mapped_column(
+        ForeignKey("agent_execution_logs.id", ondelete="CASCADE"), index=True
+    )
+    event_type: Mapped[str] = mapped_column(String(30))
+    severity: Mapped[str] = mapped_column(String(10))
+    parameter: Mapped[str | None] = mapped_column(String(50))
+    value: Mapped[str | None] = mapped_column(String(200))  # stored as text: numbers, yes/no or words
+    threshold: Mapped[str | None] = mapped_column(String(100))
+    message: Mapped[str] = mapped_column(Text)
+    value_source: Mapped[str] = mapped_column(String(20))
+    rules_version: Mapped[int]
+    measured_at: Mapped[datetime | None] = mapped_column(DateTime)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
