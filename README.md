@@ -15,7 +15,7 @@ CardioTwin AI builds a computational representation of a patient's cardiovascula
 | 3 | EDA and feature engineering | Done |
 | 4 | Cardiac risk prediction models | Done |
 | 5 | ECG deep learning | Done |
-| 6 | Digital twin simulation | Not started |
+| 6 | Digital twin simulation | Done |
 | 7 | Health monitoring agent + LangGraph routing | Not started |
 | 8 | FastAPI backend + PostgreSQL | Not started |
 | 9 | Streamlit dashboard | Not started |
@@ -68,4 +68,4 @@ Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Limitations
 
-Prototype for learning and demonstration. Risk and ECG model results and limits are in [docs/MODEL_EVALUATION.md](docs/MODEL_EVALUATION.md). Simulations are model-based what-if estimates, not physiologically validated predictions.
+Prototype for learning and demonstration. Risk and ECG model results and limits are in [docs/MODEL_EVALUATION.md](docs/MODEL_EVALUATION.md). Simulations are model-based what-if estimates, not physiologically validated predictions; see [docs/DIGITAL_TWIN.md](docs/DIGITAL_TWIN.md).

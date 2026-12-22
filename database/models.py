@@ -1,8 +1,9 @@
-"""SQLAlchemy models for measured data.
+"""SQLAlchemy models.
 
-Tables for predictions, simulations and agent logs are added by later migrations,
-in the phases that define their contents. They must not be mixed into these tables,
-which only hold measured data (or synthetic test data, flagged on the dataset).
+Measured data (datasets, patients, clinical_records, ecg_records) is kept apart from what
+models and simulations produce (digital_twin_states, simulation_runs, cardiac_risk_predictions).
+Simulations only ever insert into the second group; they never change measured rows.
+Agent logs are added by a later migration.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ from sqlalchemy import (
     JSON,
     CheckConstraint,
     DateTime,
+    Double,
     ForeignKey,
     MetaData,
     String,
@@ -141,3 +143,86 @@ class EcgRecord(Base):
     path_500hz: Mapped[str] = mapped_column(String(200))
 
     patient: Mapped[Patient] = relationship(back_populates="ecg_records")
+
+
+class DigitalTwinState(Base):
+    """A saved twin: a baseline built from measurements, or a what-if scenario derived from one."""
+
+    __tablename__ = "digital_twin_states"
+    __table_args__ = (CheckConstraint("kind IN ('baseline', 'scenario')", name="kind_valid"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = mapped_column(
+        ForeignKey("patients.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(20))
+    # Every parameter with value, unit, source, source_dataset, timestamp and note.
+    state: Mapped[dict] = mapped_column(JsonType)
+    built_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class SimulationRun(Base):
+    """One what-if scenario: the changes, the assumptions and the two states compared."""
+
+    __tablename__ = "simulation_runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = mapped_column(
+        ForeignKey("patients.id", ondelete="CASCADE"), index=True
+    )
+    baseline_state_id: Mapped[int] = mapped_column(
+        ForeignKey("digital_twin_states.id", ondelete="CASCADE")
+    )
+    scenario_state_id: Mapped[int] = mapped_column(
+        ForeignKey("digital_twin_states.id", ondelete="CASCADE")
+    )
+    changes: Mapped[list] = mapped_column(JsonType)
+    assumptions: Mapped[list] = mapped_column(JsonType)
+    risk_difference: Mapped[float | None] = mapped_column(Double)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    baseline_state: Mapped[DigitalTwinState] = relationship(foreign_keys=[baseline_state_id])
+    scenario_state: Mapped[DigitalTwinState] = relationship(foreign_keys=[scenario_state_id])
+    predictions: Mapped[list[CardiacRiskPrediction]] = relationship(back_populates="simulation_run")
+
+
+class CardiacRiskPrediction(Base):
+    """A risk model output. 'simulated' means it was made from what-if values, so it needs a run."""
+
+    __tablename__ = "cardiac_risk_predictions"
+    __table_args__ = (
+        CheckConstraint("source IN ('predicted', 'simulated')", name="source_valid"),
+        CheckConstraint(
+            "source = 'predicted' OR simulation_run_id IS NOT NULL", name="simulated_needs_run"
+        ),
+        CheckConstraint("probability BETWEEN 0 AND 1", name="probability_valid"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = mapped_column(
+        ForeignKey("patients.id", ondelete="CASCADE"), index=True
+    )
+    twin_state_id: Mapped[int | None] = mapped_column(
+        ForeignKey("digital_twin_states.id", ondelete="CASCADE")
+    )
+    simulation_run_id: Mapped[int | None] = mapped_column(
+        ForeignKey("simulation_runs.id", ondelete="CASCADE"), index=True
+    )
+    source: Mapped[str] = mapped_column(String(20))
+    probability: Mapped[float] = mapped_column(Double)
+    predicted_label: Mapped[str] = mapped_column(String(30))
+    model_name: Mapped[str] = mapped_column(String(100))
+    model_version: Mapped[str] = mapped_column(String(50))
+    input_features: Mapped[dict] = mapped_column(JsonType)
+    imputed_features: Mapped[list] = mapped_column(JsonType)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    twin_state: Mapped[DigitalTwinState | None] = relationship()
+    simulation_run: Mapped[SimulationRun | None] = relationship(back_populates="predictions")

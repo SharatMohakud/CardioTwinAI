@@ -7,6 +7,10 @@ erDiagram
     datasets ||--o{ patients : contains
     patients ||--o{ clinical_records : "UCI"
     patients ||--o{ ecg_records : "PTB-XL"
+    patients ||--o{ digital_twin_states : "Phase 6"
+    digital_twin_states ||--o{ simulation_runs : "baseline and scenario"
+    simulation_runs ||--o{ cardiac_risk_predictions : "when simulated"
+    digital_twin_states ||--o{ cardiac_risk_predictions : "made from"
 ```
 
 | Table | One row is |
@@ -15,12 +19,20 @@ erDiagram
 | `patients` | A person within one dataset |
 | `clinical_records` | One set of UCI clinical measurements |
 | `ecg_records` | One ECG's metadata and file paths; the signal stays in files |
+| `digital_twin_states` | A saved twin, `baseline` or `scenario`, with every value and its source (JSON) |
+| `simulation_runs` | One what-if run: the two states, the changes, the assumptions and the risk difference |
+| `cardiac_risk_predictions` | One risk model output, with model name and version, inputs and imputed inputs |
+
+The first four tables hold measured data; the last three (migration 0002) hold what the models and simulations produce.
 
 ## Design decisions
 
 - A patient belongs to exactly one dataset, so unrelated datasets cannot be merged by accident.
-- These tables hold measured data only. Predictions, simulations and agent logs get their own tables in the
-  phases that define them.
+- Measured data and model output are kept in separate tables. The digital twin only inserts into its own
+  tables and refuses to save if measured rows were changed in the same session. Agent logs come in a later phase.
+- `cardiac_risk_predictions.source` is `predicted` (from measured values) or `simulated` (from what-if values).
+  A simulated prediction must belong to a simulation run; the database enforces this.
+- `python -m alembic downgrade 0001` removes only the three Phase 6 tables and what is saved in them.
 - Each dataset loads in one transaction. A failed load leaves nothing behind.
 - `--replace` deletes the dataset and everything linked to its patients, then loads it again.
 
