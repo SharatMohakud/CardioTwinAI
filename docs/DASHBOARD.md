@@ -1,5 +1,7 @@
 # Dashboard (Phase 9)
 
+For a plain-language explanation of every page and a guided tour, see [USER_GUIDE.md](USER_GUIDE.md).
+
 A multi-page Streamlit + Plotly dashboard for CardioTwin AI. It is a research and educational prototype, not a
 medical device, and every page says so.
 

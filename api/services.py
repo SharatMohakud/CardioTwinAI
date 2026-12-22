@@ -107,6 +107,9 @@ def create_patient(session: Session, request: PatientCreate) -> Patient:
     if patient_id is None:
         count = session.scalar(select(func.count()).select_from(Patient).where(Patient.dataset_id == dataset.id))
         patient_id = f"{prefix}-{count + 1:06d}"
+        while session.scalar(select(Patient.id).where(Patient.external_id == patient_id)) is not None:
+            count += 1  # ids can be ahead of the count after patients were removed
+            patient_id = f"{prefix}-{count + 1:06d}"
     if session.scalar(select(Patient).where(Patient.external_id == patient_id)) is not None:
         raise ConflictError(f"a patient with id {patient_id!r} already exists")
     patient = Patient(dataset=dataset, external_id=patient_id, sex=request.sex)

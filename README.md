@@ -46,6 +46,9 @@ python -m streamlit run dashboard/app.py
 
 Then open http://127.0.0.1:8501. The dashboard only talks to the API; it reads `API_URL` and `API_KEY` from `.env`.
 
+New here? Read the beginner's [user guide](docs/USER_GUIDE.md): how to start and stop, how to read every page,
+and a 10-minute tour with six labelled synthetic demo patients (`python scripts/seed_demo_patients.py`).
+
 ## Tech stack
 
 Python, Pandas, NumPy, SciPy, scikit-learn, XGBoost, PyTorch, LangGraph, FastAPI, Pydantic, PostgreSQL, SQLAlchemy, Alembic, Streamlit, Plotly, Matplotlib, Seaborn, pytest, Git/GitHub.

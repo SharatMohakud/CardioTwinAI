@@ -131,6 +131,16 @@ Code: `data_engineering/features.py` and `data_engineering/splits.py`.
 - Data quality and the feature choices above used all rows, including disease rates by missing value and site. Other
   relationships with the target were studied on training rows only.
 
+## Synthetic demo patients (not a dataset)
+
+`scripts/seed_demo_patients.py` adds six **invented** patients, DEMO-01 to DEMO-06, for learning the dashboard
+(stories and numbers in [USER_GUIDE.md](USER_GUIDE.md)). They are stored in the `app_synthetic` dataset
+("App-entered SYNTHETIC test patients", `is_synthetic = true`) and labelled synthetic in the dashboard and in
+every measurement note. Values are chosen by hand inside the ranges the digital twin accepts, following common
+adult reference ranges; they describe no real person. They are never used for training or evaluation:
+`database/queries.py` reads only the UCI and PTB-XL datasets (checked by `tests/test_demo_patients.py`).
+`--remove` deletes only these six and the results stored about them.
+
 ## Citations
 
 - Janosi, A., Steinbrunn, W., Pfisterer, M., Detrano, R. Heart Disease. UCI Machine Learning Repository. https://doi.org/10.24432/C52P4X
