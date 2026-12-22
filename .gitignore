@@ -19,6 +19,7 @@ venv/
 data/raw/*
 data/processed/*
 data/external/*
+data/uploads/
 !data/**/.gitkeep
 
 # Model artifacts

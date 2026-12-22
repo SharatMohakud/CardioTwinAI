@@ -77,6 +77,7 @@ class Patient(Base):
     dataset: Mapped[Dataset] = relationship(back_populates="patients")
     clinical_records: Mapped[list[ClinicalRecord]] = relationship(back_populates="patient")
     ecg_records: Mapped[list[EcgRecord]] = relationship(back_populates="patient")
+    app_measurements: Mapped[list[AppMeasurement]] = relationship(back_populates="patient")
 
 
 class ClinicalRecord(Base):
@@ -278,6 +279,67 @@ class HealthMonitoringEvent(Base):
     value_source: Mapped[str] = mapped_column(String(20))
     rules_version: Mapped[int]
     measured_at: Mapped[datetime | None] = mapped_column(DateTime)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class AppMeasurement(Base):
+    """A measurement entered through the API for an app patient. Dataset rows are never written here.
+
+    Column names match the digital twin parameters. Every value is optional; ranges are checked by the API.
+    """
+
+    __tablename__ = "app_measurements"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = mapped_column(
+        ForeignKey("patients.id", ondelete="CASCADE"), index=True
+    )
+    measured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    age: Mapped[float | None] = mapped_column(Double)
+    chest_pain_type: Mapped[int | None]
+    systolic_bp: Mapped[float | None] = mapped_column(Double)
+    diastolic_bp: Mapped[float | None] = mapped_column(Double)
+    cholesterol: Mapped[float | None] = mapped_column(Double)
+    fasting_blood_sugar_high: Mapped[bool | None]
+    fasting_glucose: Mapped[float | None] = mapped_column(Double)
+    resting_ecg: Mapped[int | None]
+    max_heart_rate: Mapped[float | None] = mapped_column(Double)
+    exercise_angina: Mapped[bool | None]
+    st_depression: Mapped[float | None] = mapped_column(Double)
+    heart_rate: Mapped[float | None] = mapped_column(Double)
+    spo2: Mapped[float | None] = mapped_column(Double)
+    height: Mapped[float | None] = mapped_column(Double)
+    weight: Mapped[float | None] = mapped_column(Double)
+    note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    patient: Mapped[Patient] = relationship(back_populates="app_measurements")
+
+
+class EcgUpload(Base):
+    """An ECG file uploaded through the API: where it is stored and what it contains."""
+
+    __tablename__ = "ecg_uploads"
+    __table_args__ = (CheckConstraint("file_format IN ('wfdb', 'npy')", name="file_format_valid"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    upload_id: Mapped[str] = mapped_column(String(36), unique=True)
+    patient_id: Mapped[int | None] = mapped_column(
+        ForeignKey("patients.id", ondelete="SET NULL"), index=True
+    )
+    file_format: Mapped[str] = mapped_column(String(10))
+    original_names: Mapped[list] = mapped_column(JsonType)
+    stored_path: Mapped[str] = mapped_column(String(300))  # relative to DATA_DIR
+    sampling_rate: Mapped[int]
+    samples: Mapped[int]
+    leads: Mapped[int]
+    size_bytes: Mapped[int]
+    sha256: Mapped[str] = mapped_column(String(64))
+    analysis: Mapped[dict | None] = mapped_column(JsonType)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

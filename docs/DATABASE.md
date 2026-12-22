@@ -24,6 +24,8 @@ erDiagram
 | `cardiac_risk_predictions` | One risk model output, with model name and version, inputs and imputed inputs |
 | `agent_execution_logs` | One question to the agents: intents, agents run, trace with timings, errors, status (migration 0003) |
 | `health_monitoring_events` | One monitoring finding, with severity, rule, value source and rules version (migration 0003) |
+| `app_measurements` | One set of values entered through the API for an app patient, with its measurement time (migration 0004) |
+| `ecg_uploads` | One uploaded ECG: format, stored path under `data/uploads/ecg/`, rate, size, SHA-256 and the analysis (migration 0004) |
 
 The first four tables hold measured data; the others hold what the models, simulations and agents produce.
 
@@ -35,6 +37,10 @@ The first four tables hold measured data; the others hold what the models, simul
 - `cardiac_risk_predictions.source` is `predicted` (from measured values) or `simulated` (from what-if values).
   A simulated prediction must belong to a simulation run; the database enforces this.
 - `python -m alembic downgrade 0001` removes only the three Phase 6 tables and what is saved in them.
+- Patients entered through the API go into their own datasets: `app` (real people, `is_synthetic` false) and
+  `app_synthetic` (test and demo patients, `is_synthetic` true). Their values go into `app_measurements`, never
+  into `clinical_records`, and the API refuses to change UCI or PTB-XL rows.
+- Uploaded ECG files stay in `data/uploads/ecg/<upload id>/` (git-ignored); `ecg_uploads` stores the path, not the signal.
 - Each dataset loads in one transaction. A failed load leaves nothing behind.
 - `--replace` deletes the dataset and everything linked to its patients, then loads it again.
 

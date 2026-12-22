@@ -112,6 +112,29 @@ def analyze_ecg(record: int | str | Path, model_folder: Path = ARTIFACT_DIR) -> 
     The first 10 seconds are used.
     """
     signal, rate = read_ecg(record)
+    return analyze_signal(signal, rate, str(record), model_folder)
+
+
+def check_signal(signal: np.ndarray, rate: int) -> np.ndarray:
+    """A signal of shape (samples, 12) in mV, leads in the standard order of LEADS, as float32."""
+    if not isinstance(rate, int) or isinstance(rate, bool) or not 50 <= rate <= 2000:
+        raise EcgInputError("the sampling rate must be a whole number of Hz between 50 and 2000")
+    if signal.ndim != 2 or len(LEADS) not in signal.shape:
+        raise EcgInputError(f"expected an array of shape (samples, {len(LEADS)}), got {signal.shape}")
+    if signal.shape[1] != len(LEADS):
+        signal = signal.T
+    if len(signal) < MIN_SECONDS * rate:
+        raise EcgInputError(f"the recording is shorter than {MIN_SECONDS} seconds")
+    if not np.issubdtype(signal.dtype, np.number) or not np.isfinite(signal).all():
+        raise EcgInputError("the recording has missing or non-numeric samples")
+    return signal.astype(np.float32)
+
+
+def analyze_signal(
+    signal: np.ndarray, rate: int, record: str = "upload", model_folder: Path = ARTIFACT_DIR
+) -> ECGResult:
+    """As analyze_ecg, for a signal already in memory (shape (samples, 12), mV, LEADS order)."""
+    signal = check_signal(np.asarray(signal), rate)
     model, card = load_model(model_folder)
     signal = signal[: 10 * rate]
     beats = measure_heartbeats(signal, rate)
@@ -120,7 +143,7 @@ def analyze_ecg(record: int | str | Path, model_folder: Path = ARTIFACT_DIR) -> 
         output = torch.sigmoid(model(torch.from_numpy(preprocess(signal, rate).T[None])))[0]
     probabilities = {name: round(float(p), 4) for name, p in zip(card["classes"], output)}
     return ECGResult(
-        record=str(record),
+        record=record,
         probabilities=probabilities,
         predicted_classes=[n for n, p in probabilities.items() if p >= card["thresholds"][n]],
         heart_rate_bpm=beats.heart_rate,

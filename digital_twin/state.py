@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 from data_engineering.heart_disease import PLAUSIBLE_RANGES
 from data_engineering.ptbxl import SUPERCLASSES
 from data_engineering.sources import HEART_DISEASE, PTBXL
-from database.models import ClinicalRecord, Dataset, EcgRecord, Patient
+from database.models import Dataset, EcgRecord, Patient
 from models.cardiac_risk.predict import (
     MODEL_PATH,
     ModelNotTrainedError,
@@ -119,6 +119,14 @@ UCI_COLUMNS = {
     "major_vessels": "major_vessels", "thal": "thal",
 }
 PTBXL_COLUMNS = {"age": "age", "height": "height_cm", "weight": "weight_kg"}
+# Measurements entered through the API (app_measurements columns have the parameter names).
+APP_COLUMNS = [
+    "age", "chest_pain_type", "systolic_bp", "diastolic_bp", "cholesterol", "fasting_blood_sugar_high",
+    "fasting_glucose", "resting_ecg", "max_heart_rate", "exercise_angina", "st_depression",
+    "heart_rate", "spo2", "height", "weight",
+]
+APP_DATASETS = {"app": "App-entered patients", "app_synthetic": "App-entered SYNTHETIC test patients"}
+RISK_DATASETS = {HEART_DISEASE.key, *APP_DATASETS}
 ECG_DERIVED = {"heart_rate": "heart_rate_bpm", "hrv_sdnn": "sdnn_ms", "hrv_rmssd": "rmssd_ms"}
 
 NOT_IN_DATASET = {
@@ -129,6 +137,10 @@ NOT_IN_DATASET = {
 
 class TwinError(LookupError):
     """The patient cannot be found or is ambiguous."""
+
+
+class NoMeasurementsError(TwinError):
+    """The patient exists but has no stored measurements yet (e.g. a new app patient)."""
 
 
 class Parameter(BaseModel):
@@ -237,7 +249,7 @@ def _risk_parameter(result: RiskResult | None, source: Source, reason: str | Non
 
 def risk_of(state: TwinState, model_path: Path = MODEL_PATH) -> tuple[RiskResult | None, str | None]:
     """Predicted risk of a twin, or None and the reason it cannot be predicted."""
-    if state.dataset != HEART_DISEASE.key:
+    if state.dataset not in RISK_DATASETS:
         return None, "The risk model needs chest pain type and exercise test values, which this dataset does not record."
     try:
         return predict_risk(state.risk_features(), model_path), None
@@ -247,19 +259,27 @@ def risk_of(state: TwinState, model_path: Path = MODEL_PATH) -> tuple[RiskResult
         return None, f"Cannot predict: {exc}"
 
 
-def _uci_parameters(record: ClinicalRecord, dataset: str, model_path: Path) -> dict[str, Parameter]:
-    note = "UCI Heart Disease has no dates."
+def _utc(moment: datetime) -> datetime:
+    """Stored times are UTC; SQLite returns them without a time zone, PostgreSQL with one."""
+    return moment if moment.tzinfo else moment.replace(tzinfo=UTC)
+
+
+def _clinical_parameters(
+    values: dict[str, Value], dataset: str, model_path: Path, timestamp: datetime | None, note: str | None
+) -> dict[str, Parameter]:
+    """Measured values of the latest record; missing risk inputs show the value the model fills in."""
     try:
         filled = model_imputed_values(model_path)
     except ModelNotTrainedError:
         filled = {}
     parameters = {}
-    for name, column in UCI_COLUMNS.items():
-        value = _clean(getattr(record, column))
+    for name, value in values.items():
         info = PARAMETERS[name]
         if value is not None:
+            if info.kind == "yes/no":
+                value = bool(value)
             parameters[name] = Parameter(value=value, unit=info.unit, source="measured",
-                                         source_dataset=dataset, timestamp=None, note=note)
+                                         source_dataset=dataset, timestamp=timestamp, note=note)
         elif info.risk_feature in filled:
             fill = filled[info.risk_feature]
             if info.kind == "yes/no":
@@ -348,13 +368,27 @@ def build_twin(
                 record_id=f"{patient.external_id} record {number}", recorded_at=None,
                 values={name: _clean(getattr(record, column)) for name, column in UCI_COLUMNS.items()},
             ))
-        latest = records[-1]
-        parameters.update(_uci_parameters(latest, key, model_path))
+        parameters.update(_clinical_parameters(history[-1].values, key, model_path, None,
+                                               "UCI Heart Disease has no dates."))
         latest_record = history[-1].record_id
         for name in _ecg_outputs():
             parameters[name] = _unavailable(name, "No ECG signal is stored for UCI patients.")
         for name in ("diastolic_bp", "fasting_glucose", "spo2", "height", "weight"):
             parameters[name] = _unavailable(name, NOT_IN_DATASET[key])
+    elif patient.app_measurements:
+        records = sorted(patient.app_measurements, key=lambda record: (_utc(record.measured_at), record.id))
+        for record in records:
+            history.append(HistoryEntry(
+                record_id=f"measurement {record.id}", recorded_at=_utc(record.measured_at),
+                values={name: _clean(getattr(record, name)) for name in APP_COLUMNS},
+            ))
+        latest = records[-1]
+        latest_record = history[-1].record_id
+        parameters.update(_clinical_parameters(history[-1].values, key, model_path, _utc(latest.measured_at),
+                                               "Entered through the app."))
+        for name in PARAMETERS:
+            if name not in parameters and name != "cardiac_risk":
+                parameters[name] = _unavailable(name, "Not entered for this patient.")
     elif patient.ecg_records:
         records = sorted(patient.ecg_records, key=lambda record: (record.recorded_at, record.id))
         for record in records:
@@ -378,7 +412,7 @@ def build_twin(
             if name not in parameters and name != "cardiac_risk":
                 parameters[name] = _unavailable(name, NOT_IN_DATASET[key])
     else:
-        raise TwinError(f"patient {patient_id!r} has no stored measurements")
+        raise NoMeasurementsError(f"patient {patient_id!r} has no stored measurements yet")
 
     state = TwinState(
         patient_id=patient.external_id, dataset=key, dataset_name=source.name,

@@ -370,9 +370,10 @@ def test_migration_0003_upgrades_and_downgrades_cleanly(monkeypatch) -> None:
     try:
         assert not inspect(engine).get_table_names(), "TEST_DATABASE_URL must be an empty database"
         command.upgrade(config, "head")
+        command.check(config)
+        command.downgrade(config, "0003")  # later migrations add their own tables
         before = set(inspect(engine).get_table_names())
         assert new <= before
-        command.check(config)
         command.downgrade(config, "0002")
         assert set(inspect(engine).get_table_names()) == before - new
         command.upgrade(config, "head")

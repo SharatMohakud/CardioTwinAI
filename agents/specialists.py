@@ -12,10 +12,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from agents.common import AgentResult, Item
-from data_engineering.sources import HEART_DISEASE, PTBXL
+from data_engineering.sources import PTBXL
 from database.models import CardiacRiskPrediction
 from digital_twin.simulator import simulate
-from digital_twin.state import PARAMETERS, Parameter, TwinState, build_twin, risk_of
+from digital_twin.state import PARAMETERS, RISK_DATASETS, Parameter, TwinState, build_twin, risk_of
 from digital_twin.storage import save_simulation
 
 
@@ -33,7 +33,7 @@ def _not_applicable(agent: str, twin: TwinState, reason: str) -> AgentResult:
 def risk_agent(session: Session, patient_id: str, dataset: str | None = None) -> AgentResult:
     """Predicted heart-disease risk from the latest measurements (Phase 4 model)."""
     twin = build_twin(session, patient_id, dataset, use_ecg_model=False)
-    if twin.dataset != HEART_DISEASE.key:
+    if twin.dataset not in RISK_DATASETS:
         return _not_applicable("risk_agent", twin,
                                "the risk model needs chest pain type and exercise test values, which PTB-XL does "
                                "not record. Ask about this patient's ECG instead.")
